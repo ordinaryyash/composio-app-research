@@ -1,0 +1,502 @@
+[
+ {
+  "id": 1,
+  "name": "Salesforce",
+  "website_hint": "https://developer.salesforce.com/docs"
+ },
+ {
+  "id": 2,
+  "name": "HubSpot",
+  "website_hint": "https://developers.hubspot.com/docs/api/overview"
+ },
+ {
+  "id": 3,
+  "name": "Pipedrive",
+  "website_hint": "https://developers.pipedrive.com/docs/api/v1"
+ },
+ {
+  "id": 4,
+  "name": "Attio",
+  "website_hint": "https://developers.attio.com/"
+ },
+ {
+  "id": 5,
+  "name": "Twenty",
+  "website_hint": "https://twenty.com/developers"
+ },
+ {
+  "id": 6,
+  "name": "Podio",
+  "website_hint": "https://developers.podio.com/"
+ },
+ {
+  "id": 7,
+  "name": "Zoho CRM",
+  "website_hint": "https://www.zoho.com/crm/developer/docs/api/v6/"
+ },
+ {
+  "id": 8,
+  "name": "Close",
+  "website_hint": "https://developer.close.com/"
+ },
+ {
+  "id": 9,
+  "name": "Copper",
+  "website_hint": "https://developer.copper.com/"
+ },
+ {
+  "id": 10,
+  "name": "DealCloud",
+  "website_hint": "https://api.docs.dealcloud.com/"
+ },
+ {
+  "id": 11,
+  "name": "Zendesk",
+  "website_hint": "https://developer.zendesk.com/api-reference/"
+ },
+ {
+  "id": 12,
+  "name": "Intercom",
+  "website_hint": "https://developers.intercom.com/"
+ },
+ {
+  "id": 13,
+  "name": "Freshdesk",
+  "website_hint": "https://developers.freshdesk.com/api/"
+ },
+ {
+  "id": 14,
+  "name": "Front",
+  "website_hint": "https://dev.frontapp.com/"
+ },
+ {
+  "id": 15,
+  "name": "Pylon",
+  "website_hint": "https://docs.usepylon.com/"
+ },
+ {
+  "id": 16,
+  "name": "LiveAgent",
+  "website_hint": "https://www.liveagent.com/api/"
+ },
+ {
+  "id": 17,
+  "name": "Plain",
+  "website_hint": "https://www.plain.com/docs/api-reference/introduction"
+ },
+ {
+  "id": 18,
+  "name": "Help Scout",
+  "website_hint": "https://developer.helpscout.com/"
+ },
+ {
+  "id": 19,
+  "name": "Gorgias",
+  "website_hint": "https://developers.gorgias.com/"
+ },
+ {
+  "id": 20,
+  "name": "Gladly",
+  "website_hint": "https://developer.gladly.com/"
+ },
+ {
+  "id": 21,
+  "name": "Slack",
+  "website_hint": "https://api.slack.com/"
+ },
+ {
+  "id": 22,
+  "name": "Twilio",
+  "website_hint": "https://www.twilio.com/docs/usage/api"
+ },
+ {
+  "id": 23,
+  "name": "Zoho Cliq",
+  "website_hint": "https://www.zoho.com/cliq/help/platform/api-access.html"
+ },
+ {
+  "id": 24,
+  "name": "Lark (Larksuite)",
+  "website_hint": "https://open.larksuite.com/document"
+ },
+ {
+  "id": 25,
+  "name": "Pumble",
+  "website_hint": "https://pumble.com/help/api"
+ },
+ {
+  "id": 26,
+  "name": "Discord",
+  "website_hint": "https://discord.com/developers/docs/intro"
+ },
+ {
+  "id": 27,
+  "name": "Telegram",
+  "website_hint": "https://core.telegram.org/bots/api"
+ },
+ {
+  "id": 28,
+  "name": "WhatsApp Business",
+  "website_hint": "https://developers.facebook.com/docs/whatsapp"
+ },
+ {
+  "id": 29,
+  "name": "Aircall",
+  "website_hint": "https://developer.aircall.io/"
+ },
+ {
+  "id": 30,
+  "name": "Vonage",
+  "website_hint": "https://developer.vonage.com/"
+ },
+ {
+  "id": 31,
+  "name": "Google Ads",
+  "website_hint": "https://developers.google.com/google-ads/api/docs/start"
+ },
+ {
+  "id": 32,
+  "name": "Meta Ads",
+  "website_hint": "https://developers.facebook.com/docs/marketing-apis"
+ },
+ {
+  "id": 33,
+  "name": "LinkedIn Ads",
+  "website_hint": "https://learn.microsoft.com/en-us/linkedin/marketing/"
+ },
+ {
+  "id": 34,
+  "name": "GoHighLevel",
+  "website_hint": "https://highlevel.stoplight.io/"
+ },
+ {
+  "id": 35,
+  "name": "Mailchimp",
+  "website_hint": "https://mailchimp.com/developer/"
+ },
+ {
+  "id": 36,
+  "name": "Klaviyo",
+  "website_hint": "https://developers.klaviyo.com/en"
+ },
+ {
+  "id": 37,
+  "name": "systeme.io",
+  "website_hint": "https://systeme.io/api-documentation"
+ },
+ {
+  "id": 38,
+  "name": "Pinterest",
+  "website_hint": "https://developers.pinterest.com/docs/api/v5/"
+ },
+ {
+  "id": 39,
+  "name": "Threads (Meta)",
+  "website_hint": "https://developers.facebook.com/docs/threads"
+ },
+ {
+  "id": 40,
+  "name": "SendGrid",
+  "website_hint": "https://www.twilio.com/docs/sendgrid/api-reference"
+ },
+ {
+  "id": 41,
+  "name": "Shopify",
+  "website_hint": "https://shopify.dev/docs/api"
+ },
+ {
+  "id": 42,
+  "name": "WooCommerce",
+  "website_hint": "https://woocommerce.com/document/woocommerce-rest-api/"
+ },
+ {
+  "id": 43,
+  "name": "BigCommerce",
+  "website_hint": "https://developer.bigcommerce.com/docs/rest"
+ },
+ {
+  "id": 44,
+  "name": "Salesforce Commerce Cloud",
+  "website_hint": "https://developer.salesforce.com/docs/commerce"
+ },
+ {
+  "id": 45,
+  "name": "Magento (Adobe Commerce)",
+  "website_hint": "https://developer.adobe.com/commerce/webapi/"
+ },
+ {
+  "id": 46,
+  "name": "Squarespace",
+  "website_hint": "https://developers.squarespace.com/"
+ },
+ {
+  "id": 47,
+  "name": "Ecwid",
+  "website_hint": "https://api-docs.ecwid.com/"
+ },
+ {
+  "id": 48,
+  "name": "Gumroad",
+  "website_hint": "https://gumroad.com/api"
+ },
+ {
+  "id": 49,
+  "name": "Amazon Selling Partner",
+  "website_hint": "https://developer-docs.amazon.com/sp-api/"
+ },
+ {
+  "id": 50,
+  "name": "fanbasis",
+  "website_hint": "https://apidocs.fan/"
+ },
+ {
+  "id": 51,
+  "name": "DataForSEO",
+  "website_hint": "https://docs.dataforseo.com/v3/"
+ },
+ {
+  "id": 52,
+  "name": "SE Ranking",
+  "website_hint": "https://seranking.com/api.html"
+ },
+ {
+  "id": 53,
+  "name": "Ahrefs",
+  "website_hint": "https://ahrefs.com/blog/ahrefs-pricing/ and https://ahrefs.com/api"
+ },
+ {
+  "id": 54,
+  "name": "MrScraper",
+  "website_hint": "https://docs.mrscraper.com/"
+ },
+ {
+  "id": 55,
+  "name": "Apify",
+  "website_hint": "https://docs.apify.com/api/v2"
+ },
+ {
+  "id": 56,
+  "name": "Firecrawl",
+  "website_hint": "https://docs.firecrawl.dev/"
+ },
+ {
+  "id": 57,
+  "name": "Bright Data",
+  "website_hint": "https://docs.brightdata.com/"
+ },
+ {
+  "id": 58,
+  "name": "Sherlock",
+  "website_hint": "https://github.com/sherlock-project/sherlock"
+ },
+ {
+  "id": 59,
+  "name": "Waterfall.io",
+  "website_hint": "https://www.waterfall.io/ and https://docs.waterfall.to/"
+ },
+ {
+  "id": 60,
+  "name": "Clay",
+  "website_hint": "https://www.clay.com/university/api"
+ },
+ {
+  "id": 61,
+  "name": "GitHub",
+  "website_hint": "https://docs.github.com/en/rest"
+ },
+ {
+  "id": 62,
+  "name": "Vercel",
+  "website_hint": "https://vercel.com/docs/rest-api"
+ },
+ {
+  "id": 63,
+  "name": "Netlify",
+  "website_hint": "https://docs.netlify.com/api/get-started/"
+ },
+ {
+  "id": 64,
+  "name": "Cloudflare",
+  "website_hint": "https://developers.cloudflare.com/api/"
+ },
+ {
+  "id": 65,
+  "name": "Supabase",
+  "website_hint": "https://supabase.com/docs/guides/api"
+ },
+ {
+  "id": 66,
+  "name": "Neo4j",
+  "website_hint": "https://neo4j.com/docs/"
+ },
+ {
+  "id": 67,
+  "name": "Snowflake",
+  "website_hint": "https://docs.snowflake.com/en/developer-guide/sql-api/index"
+ },
+ {
+  "id": 68,
+  "name": "MongoDB Atlas",
+  "website_hint": "https://www.mongodb.com/docs/atlas/api/atlas-admin-api/"
+ },
+ {
+  "id": 69,
+  "name": "Datadog",
+  "website_hint": "https://docs.datadoghq.com/api/latest/"
+ },
+ {
+  "id": 70,
+  "name": "Sentry",
+  "website_hint": "https://docs.sentry.io/api/"
+ },
+ {
+  "id": 71,
+  "name": "Notion",
+  "website_hint": "https://developers.notion.com/"
+ },
+ {
+  "id": 72,
+  "name": "Airtable",
+  "website_hint": "https://airtable.com/developers/web/api/introduction"
+ },
+ {
+  "id": 73,
+  "name": "Linear",
+  "website_hint": "https://developers.linear.app/docs"
+ },
+ {
+  "id": 74,
+  "name": "Jira",
+  "website_hint": "https://developer.atlassian.com/cloud/jira/platform/rest/v3/intro/"
+ },
+ {
+  "id": 75,
+  "name": "Asana",
+  "website_hint": "https://developers.asana.com/docs"
+ },
+ {
+  "id": 76,
+  "name": "Monday.com",
+  "website_hint": "https://developer.monday.com/api-reference/docs"
+ },
+ {
+  "id": 77,
+  "name": "ClickUp",
+  "website_hint": "https://developer.clickup.com/docs"
+ },
+ {
+  "id": 78,
+  "name": "Coda",
+  "website_hint": "https://coda.io/developers/apis/v1"
+ },
+ {
+  "id": 79,
+  "name": "Smartsheet",
+  "website_hint": "https://developers.smartsheet.com/"
+ },
+ {
+  "id": 80,
+  "name": "Harvest",
+  "website_hint": "https://help.getharvest.com/api-v2/"
+ },
+ {
+  "id": 81,
+  "name": "Stripe",
+  "website_hint": "https://stripe.com/docs/api"
+ },
+ {
+  "id": 82,
+  "name": "Plaid",
+  "website_hint": "https://plaid.com/docs/"
+ },
+ {
+  "id": 83,
+  "name": "Binance",
+  "website_hint": "https://binance-docs.github.io/apidocs/"
+ },
+ {
+  "id": 84,
+  "name": "Paygent Connect",
+  "website_hint": "https://www.nmi.com/"
+ },
+ {
+  "id": 85,
+  "name": "iPayX",
+  "website_hint": "https://github.com/iPAYX-Technologies/mcp-fx-audit (lower confidence match)"
+ },
+ {
+  "id": 86,
+  "name": "QuickBooks",
+  "website_hint": "https://developer.intuit.com/app/developer/qbo/docs/get-started"
+ },
+ {
+  "id": 87,
+  "name": "Xero",
+  "website_hint": "https://developer.xero.com/documentation/"
+ },
+ {
+  "id": 88,
+  "name": "Brex",
+  "website_hint": "https://developer.brex.com/"
+ },
+ {
+  "id": 89,
+  "name": "Ramp",
+  "website_hint": "https://docs.ramp.com/"
+ },
+ {
+  "id": 90,
+  "name": "PitchBook",
+  "website_hint": "https://pitchbook.com/"
+ },
+ {
+  "id": 91,
+  "name": "NotebookLM",
+  "website_hint": "https://cloud.google.com/gemini"
+ },
+ {
+  "id": 92,
+  "name": "Otter AI",
+  "website_hint": "https://help.otter.ai/"
+ },
+ {
+  "id": 93,
+  "name": "Fathom",
+  "website_hint": "https://fathom.video/"
+ },
+ {
+  "id": 94,
+  "name": "Consensus",
+  "website_hint": "https://docs.consensus.app/docs/mcp and https://consensus.app/home/api/"
+ },
+ {
+  "id": 95,
+  "name": "Reducto",
+  "website_hint": "https://reducto.ai/"
+ },
+ {
+  "id": 96,
+  "name": "Devin",
+  "website_hint": "https://docs.devin.ai/"
+ },
+ {
+  "id": 97,
+  "name": "higgsfield",
+  "website_hint": "https://higgsfield.ai/cli"
+ },
+ {
+  "id": 98,
+  "name": "Mermaid CLI",
+  "website_hint": "https://github.com/mermaid-js/mermaid-cli"
+ },
+ {
+  "id": 99,
+  "name": "YouTube Transcript",
+  "website_hint": "https://transcriptapi.com/"
+ },
+ {
+  "id": 100,
+  "name": "Grain",
+  "website_hint": "https://grain.com/developers"
+ }
+]

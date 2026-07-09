@@ -1,0 +1,1785 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Composio App Research — 100-App Buildability Audit</title>
+<style>
+  :root{
+    --bg: #0c1210;
+    --bg-panel: #121915;
+    --bg-panel-2: #161f1a;
+    --line: #263229;
+    --line-soft: #1c2620;
+    --ink: #e9f2ec;
+    --ink-dim: #9db2a5;
+    --ink-faint: #62766a;
+    --accent: #7fe0a7;
+    --accent-dim: #4f8f6c;
+    --amber: #e0b25f;
+    --red: #e07f6f;
+    --mono: 'IBM Plex Mono', 'SF Mono', Consolas, monospace;
+    --sans: 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  }
+  @import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap');
+
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    margin:0; background:var(--bg); color:var(--ink);
+    font-family:var(--sans); line-height:1.5; font-size:15px;
+    background-image:
+      radial-gradient(ellipse 900px 500px at 15% -10%, rgba(127,224,167,0.07), transparent),
+      radial-gradient(ellipse 700px 400px at 100% 10%, rgba(224,178,95,0.05), transparent);
+  }
+  a{color:var(--accent);}
+  .wrap{max-width:1180px; margin:0 auto; padding:0 32px;}
+
+  /* ===== TOP BAR ===== */
+  .topbar{
+    border-bottom:1px solid var(--line); padding:14px 0; position:sticky; top:0;
+    background:rgba(12,18,16,0.92); backdrop-filter:blur(8px); z-index:50;
+  }
+  .topbar .wrap{display:flex; align-items:center; justify-content:space-between;}
+  .brand{font-family:var(--mono); font-size:13px; letter-spacing:0.03em; color:var(--ink-dim);}
+  .brand b{color:var(--accent);}
+  .topnav{display:flex; gap:22px; font-family:var(--mono); font-size:12.5px;}
+  .topnav a{color:var(--ink-faint); text-decoration:none; text-transform:uppercase; letter-spacing:0.06em;}
+  .topnav a:hover{color:var(--accent);}
+
+  /* ===== HERO ===== */
+  .hero{padding:64px 0 40px; border-bottom:1px solid var(--line);}
+  .eyebrow{
+    font-family:var(--mono); font-size:12px; color:var(--accent); text-transform:uppercase;
+    letter-spacing:0.14em; margin-bottom:18px; display:flex; align-items:center; gap:10px;
+  }
+  .eyebrow::before{content:''; width:7px; height:7px; background:var(--accent); border-radius:50%; box-shadow:0 0 8px var(--accent);}
+  h1{
+    font-family:var(--sans); font-weight:700; font-size:clamp(32px,4.4vw,52px);
+    line-height:1.08; margin:0 0 20px; letter-spacing:-0.02em; max-width:920px;
+  }
+  h1 em{font-style:normal; color:var(--accent);}
+  .hero-sub{font-size:17px; color:var(--ink-dim); max-width:680px; margin:0 0 32px;}
+  .hero-stats{display:grid; grid-template-columns:repeat(4,1fr); gap:1px; background:var(--line); border:1px solid var(--line); margin-top:8px;}
+  .hstat{background:var(--bg-panel); padding:20px 22px;}
+  .hstat .n{font-family:var(--mono); font-size:30px; font-weight:600; color:var(--accent); line-height:1;}
+  .hstat .l{font-size:12.5px; color:var(--ink-faint); margin-top:8px; line-height:1.35;}
+
+  /* ===== SECTION shell ===== */
+  section{padding:56px 0; border-bottom:1px solid var(--line);}
+  .s-head{margin-bottom:32px;}
+  .s-tag{font-family:var(--mono); font-size:11.5px; color:var(--ink-faint); text-transform:uppercase; letter-spacing:0.12em; margin-bottom:10px;}
+  h2{font-size:26px; font-weight:700; margin:0 0 10px; letter-spacing:-0.01em;}
+  .s-desc{color:var(--ink-dim); max-width:680px; font-size:14.5px;}
+
+  /* ===== PATTERNS ===== */
+  .pattern-grid{display:grid; grid-template-columns:1.1fr 1fr; gap:28px;}
+  @media (max-width:900px){.pattern-grid{grid-template-columns:1fr;}}
+  .panel{background:var(--bg-panel); border:1px solid var(--line); padding:24px;}
+  .panel h3{font-size:14px; text-transform:uppercase; letter-spacing:0.06em; color:var(--ink-dim); margin:0 0 18px; font-family:var(--mono);}
+
+  .bar-row{display:grid; grid-template-columns:210px 1fr 34px; align-items:center; gap:10px; margin-bottom:11px; font-size:13px;}
+  .bar-label{color:var(--ink-dim); font-size:12.5px;}
+  .bar-track{height:8px; background:var(--line-soft); border-radius:2px; overflow:hidden;}
+  .bar-fill{height:100%; background:linear-gradient(90deg,var(--accent-dim),var(--accent));}
+  .bar-val{font-family:var(--mono); color:var(--ink); text-align:right; font-size:12.5px;}
+
+  .cg-row{display:grid; grid-template-columns:190px 1fr 90px; align-items:center; gap:10px; margin-bottom:10px;}
+  .cg-name{font-size:12.5px; color:var(--ink-dim);}
+  .cg-track{height:8px; background:var(--line-soft); border-radius:2px; overflow:hidden;}
+  .cg-fill{height:100%; background:linear-gradient(90deg,var(--amber),var(--accent));}
+  .cg-pct{font-family:var(--mono); font-size:11.5px; color:var(--ink-faint); text-align:right;}
+
+  .headline-callout{
+    background:linear-gradient(135deg, rgba(127,224,167,0.08), rgba(224,178,95,0.04));
+    border:1px solid var(--accent-dim); padding:22px 24px; margin-bottom:24px; font-size:15px; line-height:1.6;
+  }
+  .headline-callout b{color:var(--accent);}
+
+  .auth-strip{display:flex; gap:10px; margin-top:16px; flex-wrap:wrap;}
+  .auth-chip{font-family:var(--mono); font-size:12px; padding:6px 12px; border:1px solid var(--line); border-radius:20px; color:var(--ink-dim);}
+  .auth-chip b{color:var(--ink);}
+
+  /* ===== AGENT SECTION ===== */
+  .agent-flow{display:grid; grid-template-columns:repeat(4,1fr); gap:1px; background:var(--line); border:1px solid var(--line); margin-bottom:28px;}
+  .flow-step{background:var(--bg-panel); padding:20px; position:relative;}
+  .flow-step .fn{font-family:var(--mono); color:var(--accent); font-size:12px; margin-bottom:8px;}
+  .flow-step h4{margin:0 0 8px; font-size:14.5px;}
+  .flow-step p{margin:0; font-size:12.5px; color:var(--ink-dim); line-height:1.5;}
+  @media (max-width:900px){.agent-flow{grid-template-columns:1fr 1fr;}}
+
+  .human-box{background:var(--bg-panel-2); border-left:3px solid var(--amber); padding:18px 22px; margin-top:22px;}
+  .human-box h4{margin:0 0 10px; font-size:13px; color:var(--amber); text-transform:uppercase; letter-spacing:0.06em; font-family:var(--mono);}
+  .human-box ul{margin:0; padding-left:18px; font-size:13.5px; color:var(--ink-dim); line-height:1.7;}
+
+  .code-block{
+    background:#0a0f0d; border:1px solid var(--line); padding:18px 20px; font-family:var(--mono);
+    font-size:12.5px; color:var(--ink-dim); overflow-x:auto; margin-top:20px; line-height:1.6;
+  }
+  .code-block .c1{color:var(--accent);} .code-block .c2{color:var(--amber);} .code-block .c3{color:var(--ink-faint);}
+
+  /* ===== VERIFICATION ===== */
+  .ver-summary{display:grid; grid-template-columns:repeat(4,1fr); gap:1px; background:var(--line); border:1px solid var(--line); margin-bottom:28px;}
+  .vsum{background:var(--bg-panel); padding:18px 20px; text-align:center;}
+  .vsum .n{font-family:var(--mono); font-size:26px; font-weight:600;}
+  .vsum .l{font-size:11.5px; color:var(--ink-faint); margin-top:6px; text-transform:uppercase; letter-spacing:0.04em;}
+  .vsum.ok .n{color:var(--accent);} .vsum.bad .n{color:var(--red);} .vsum.mid .n{color:var(--amber);}
+
+  .vcards{display:grid; gap:14px;}
+  .vcard{background:var(--bg-panel); border:1px solid var(--line); padding:18px 22px;}
+  .vcard-head{display:flex; align-items:center; justify-content:space-between; margin-bottom:8px;}
+  .vcard-name{font-weight:600; font-size:15px;}
+  .vbadge{font-family:var(--mono); font-size:10.5px; padding:4px 9px; border-radius:3px; letter-spacing:0.04em;}
+  .vbadge-yes{background:rgba(127,224,167,0.15); color:var(--accent); border:1px solid var(--accent-dim);}
+  .vbadge-no{background:rgba(224,127,111,0.15); color:var(--red); border:1px solid #a8544a;}
+  .vbadge-mid{background:rgba(224,178,95,0.15); color:var(--amber); border:1px solid #a3813f;}
+  .vcard-via{font-family:var(--mono); font-size:11px; color:var(--ink-faint); margin-bottom:12px;}
+  .vcard-grid{display:grid; grid-template-columns:1fr 1fr; gap:20px; margin-bottom:10px;}
+  @media (max-width:800px){.vcard-grid{grid-template-columns:1fr;}}
+  .vlabel{font-size:10.5px; text-transform:uppercase; letter-spacing:0.06em; color:var(--ink-faint); font-family:var(--mono);}
+  .vcard-grid p{margin:4px 0 0; font-size:13.5px; color:var(--ink-dim); line-height:1.5;}
+  .vcard-notes{font-size:12.5px; color:var(--ink-faint); font-style:italic; border-top:1px dashed var(--line); padding-top:10px; margin-top:8px;}
+
+  /* ===== TABLE / FINDINGS ===== */
+  .filters{display:flex; gap:10px; margin-bottom:20px; flex-wrap:wrap; align-items:center;}
+  .filters input, .filters select{
+    background:var(--bg-panel); border:1px solid var(--line); color:var(--ink); padding:9px 12px;
+    font-family:var(--sans); font-size:13px; border-radius:4px;
+  }
+  .filters input{flex:1; min-width:180px;}
+  .filter-count{font-family:var(--mono); font-size:12px; color:var(--ink-faint); margin-left:auto;}
+
+  .table-scroll{overflow-x:auto; border:1px solid var(--line);}
+  table{width:100%; border-collapse:collapse; font-size:12.8px; min-width:1100px;}
+  thead th{
+    background:var(--bg-panel-2); text-align:left; padding:11px 12px; font-family:var(--mono);
+    font-size:10.5px; text-transform:uppercase; letter-spacing:0.05em; color:var(--ink-faint);
+    border-bottom:1px solid var(--line); position:sticky; top:53px; white-space:nowrap;
+  }
+  tbody td{padding:11px 12px; border-bottom:1px solid var(--line-soft); vertical-align:top; color:var(--ink-dim);}
+  tbody tr:hover{background:rgba(127,224,167,0.03);}
+  .num{font-family:var(--mono); color:var(--ink-faint); font-size:11.5px;}
+  .app-name{color:var(--ink); font-weight:600; white-space:nowrap;}
+  .one-liner{display:block; font-weight:400; color:var(--ink-faint); font-size:11.5px; white-space:normal; max-width:220px; margin-top:2px;}
+  .cat-cell{font-size:11.5px; color:var(--ink-faint); white-space:nowrap;}
+  .blocker-cell{font-size:12px; max-width:200px;}
+  .sub{display:block; font-size:10.5px; color:var(--ink-faint); max-width:180px; margin-top:3px;}
+  td a{font-family:var(--mono); font-size:11px; text-decoration:none; border-bottom:1px dotted var(--accent-dim);}
+
+  .pill{
+    display:inline-block; font-family:var(--mono); font-size:10.5px; padding:3px 9px; border-radius:3px;
+    text-transform:uppercase; letter-spacing:0.03em; white-space:nowrap;
+  }
+  .g-self, .v-yes, .m-yes{background:rgba(127,224,167,0.14); color:var(--accent);}
+  .g-gated, .v-no{background:rgba(224,127,111,0.14); color:var(--red);}
+  .g-mixed, .v-caveat{background:rgba(224,178,95,0.14); color:var(--amber);}
+  .g-unclear, .m-no{background:var(--line-soft); color:var(--ink-faint);}
+
+  /* ===== FOOTER / PROOF ===== */
+  .proof-grid{display:grid; grid-template-columns:1fr 1fr; gap:24px;}
+  @media (max-width:800px){.proof-grid{grid-template-columns:1fr;}}
+  .proof-card{background:var(--bg-panel); border:1px solid var(--line); padding:24px;}
+  .proof-card h4{margin:0 0 10px; font-size:15px;}
+  .proof-card p{color:var(--ink-dim); font-size:13.5px; line-height:1.6; margin:0 0 14px;}
+  .btn{
+    display:inline-block; font-family:var(--mono); font-size:12.5px; padding:10px 18px;
+    background:var(--accent); color:#0c1210; text-decoration:none; border-radius:4px; font-weight:600;
+  }
+  .btn.ghost{background:transparent; border:1px solid var(--line); color:var(--ink-dim);}
+
+  footer{padding:32px 0 60px; text-align:center;}
+  footer p{color:var(--ink-faint); font-size:12px; font-family:var(--mono);}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="wrap">
+    <div class="brand">COMPOSIO <b>/</b> app-research-audit</div>
+    <div class="topnav">
+      <a href="#patterns">Patterns</a>
+      <a href="#agent">Agent</a>
+      <a href="#verification">Verification</a>
+      <a href="#findings">Findings</a>
+    </div>
+  </div>
+</div>
+
+<div class="hero">
+  <div class="wrap">
+    <div class="eyebrow">AI Product Ops — Take-Home — 100 apps researched</div>
+    <h1>Most SaaS APIs are <em>already agent-ready</em>. The blocker is almost never the API — it's who's allowed to get a key.</h1>
+    <p class="hero-sub">An agent researched auth, access model, API surface, and MCP status for 100 apps across 10 categories. A verification loop then re-checked a risk-weighted sample against live docs — and caught real errors, especially on smaller or fast-moving products. This page shows the findings, the agent, and the receipts.</p>
+    <div class="hero-stats">
+      <div class="hstat"><div class="n">79%</div><div class="l">of apps are self-serve — a developer can get credentials today, no sales call</div></div>
+      <div class="hstat"><div class="n">70%</div><div class="l">verdict: buildable as an agent toolkit today, as-is</div></div>
+      <div class="hstat"><div class="n">36%</div><div class="l">already have an official or well-known MCP server</div></div>
+      <div class="hstat"><div class="n">44%</div><div class="l">of first-pass claims held up under live verification (see why below)</div></div>
+    </div>
+  </div>
+</div>
+
+<section id="patterns">
+  <div class="wrap">
+    <div class="s-head">
+      <div class="s-tag">01 — Find the patterns</div>
+      <h2>The headline: gating tracks category, not company size</h2>
+      <p class="s-desc">Clustering all 100 findings surfaces a clean split — and it's not the one you'd expect.</p>
+    </div>
+
+    <div class="headline-callout">
+      <b>Dev-infra, productivity, and support tools are almost universally self-serve</b> (free tier, instant API key). <b>Finance/fintech and AI-research tools are the outliers</b> — half of finance apps require an existing paid account or sales contact before you can even get a sandbox key, and several AI-native tools (NotebookLM, Consensus's full REST API, Devin) gate access behind an enterprise tier or application review rather than a signup form. The pattern isn't "old company = gated" — Salesforce and GitHub are both instantly self-serve. It's <b>whether the product touches money or is brand-new</b>.
+    </div>
+
+    <div class="pattern-grid">
+      <div class="panel">
+        <h3>Self-serve vs. gated, by category</h3>
+        
+    <div class="cg-row">
+      <span class="cg-name">CRM &amp; Sales</span>
+      <div class="cg-track"><div class="cg-fill" style="width:90%"></div></div>
+      <span class="cg-pct">90% self-serve</span>
+    </div>
+    <div class="cg-row">
+      <span class="cg-name">Support &amp; Helpdesk</span>
+      <div class="cg-track"><div class="cg-fill" style="width:90%"></div></div>
+      <span class="cg-pct">90% self-serve</span>
+    </div>
+    <div class="cg-row">
+      <span class="cg-name">Communications &amp; Messaging</span>
+      <div class="cg-track"><div class="cg-fill" style="width:90%"></div></div>
+      <span class="cg-pct">90% self-serve</span>
+    </div>
+    <div class="cg-row">
+      <span class="cg-name">Marketing, Ads, Email &amp; Social</span>
+      <div class="cg-track"><div class="cg-fill" style="width:60%"></div></div>
+      <span class="cg-pct">60% self-serve</span>
+    </div>
+    <div class="cg-row">
+      <span class="cg-name">Ecommerce</span>
+      <div class="cg-track"><div class="cg-fill" style="width:70%"></div></div>
+      <span class="cg-pct">70% self-serve</span>
+    </div>
+    <div class="cg-row">
+      <span class="cg-name">Data, SEO &amp; Scraping</span>
+      <div class="cg-track"><div class="cg-fill" style="width:90%"></div></div>
+      <span class="cg-pct">90% self-serve</span>
+    </div>
+    <div class="cg-row">
+      <span class="cg-name">Developer, Infra &amp; Data Platforms</span>
+      <div class="cg-track"><div class="cg-fill" style="width:100%"></div></div>
+      <span class="cg-pct">100% self-serve</span>
+    </div>
+    <div class="cg-row">
+      <span class="cg-name">Productivity &amp; Project Management</span>
+      <div class="cg-track"><div class="cg-fill" style="width:100%"></div></div>
+      <span class="cg-pct">100% self-serve</span>
+    </div>
+    <div class="cg-row">
+      <span class="cg-name">Finance &amp; Fintech</span>
+      <div class="cg-track"><div class="cg-fill" style="width:50%"></div></div>
+      <span class="cg-pct">50% self-serve</span>
+    </div>
+    <div class="cg-row">
+      <span class="cg-name">AI, Research &amp; Media-native</span>
+      <div class="cg-track"><div class="cg-fill" style="width:50%"></div></div>
+      <span class="cg-pct">50% self-serve</span>
+    </div>
+      </div>
+      <div class="panel">
+        <h3>Most common blocker (of the 21 apps that aren't cleanly buildable today)</h3>
+        <div class="bar-row"><span class="bar-label">Paid plan / enterprise / sales-gate required</span><div class="bar-track"><div class="bar-fill" style="width:29%"></div></div><span class="bar-val">14</span></div><div class="bar-row"><span class="bar-label">App/developer review or approval step</span><div class="bar-track"><div class="bar-fill" style="width:20%"></div></div><span class="bar-val">10</span></div><div class="bar-row"><span class="bar-label">No discoverable public API docs</span><div class="bar-track"><div class="bar-fill" style="width:4%"></div></div><span class="bar-val">2</span></div><div class="bar-row"><span class="bar-label">Local tool, not a hosted API</span><div class="bar-track"><div class="bar-fill" style="width:4%"></div></div><span class="bar-val">2</span></div><div class="bar-row"><span class="bar-label">Regional/regulatory restriction</span><div class="bar-track"><div class="bar-fill" style="width:2%"></div></div><span class="bar-val">1</span></div><div class="bar-row"><span class="bar-label">Other/minor</span><div class="bar-track"><div class="bar-fill" style="width:41%"></div></div><span class="bar-val">20</span></div>
+        <div class="auth-strip">
+          <span class="auth-chip"><b>62</b> use OAuth2</span>
+          <span class="auth-chip"><b>68</b> use API key/token</span>
+          <span class="auth-chip"><b>9</b> use Basic auth</span>
+          <span class="auth-chip">most support more than one</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="agent">
+  <div class="wrap">
+    <div class="s-head">
+      <div class="s-tag">02 — Do it with an agent</div>
+      <h2>Two-pass pipeline: draft fast, verify hard</h2>
+      <p class="s-desc">Pass 1 fills the schema from model knowledge alone — no tools, seconds per app, and wrong wherever the product is niche or has changed recently. Pass 2 sends a risk-weighted sample back through live web search to confirm or correct it.</p>
+    </div>
+
+    <div class="agent-flow">
+      <div class="flow-step">
+        <div class="fn">01 · INPUT</div>
+        <h4>100-app list</h4>
+        <p>id, name, docs/website hint, category — loaded from <code>apps_100.json</code>.</p>
+      </div>
+      <div class="flow-step">
+        <div class="fn">02 · PASS 1</div>
+        <h4>Knowledge-only draft</h4>
+        <p>LLM fills category, auth, self-serve, API surface, MCP, verdict, blocker, evidence — no tool calls. Fast, cheap, unreliable for anything recent.</p>
+      </div>
+      <div class="flow-step">
+        <div class="fn">03 · PASS 2</div>
+        <h4>Web-verified correction</h4>
+        <p>Risk-weighted sample re-run with a real web_search tool. Every correction logged with a before/after diff — not silently overwritten.</p>
+      </div>
+      <div class="flow-step">
+        <div class="fn">04 · OUTPUT</div>
+        <h4>Structured findings + audit log</h4>
+        <p>100-row dataset, pattern rollups, and a verification log feeding this page directly.</p>
+      </div>
+    </div>
+
+    <div class="code-block">
+<span class="c3"># the two call sites that matter, from research_agent.py</span><br>
+<span class="c1">def</span> run_pass1(app_name, website_hint, client):<br>
+&nbsp;&nbsp;<span class="c3"># model knowledge only — no tools, fast, often stale</span><br>
+&nbsp;&nbsp;msg = client.messages.create(model=<span class="c2">"claude-sonnet-4-6"</span>, system=PASS1_SYSTEM_PROMPT, ...)<br>
+<br>
+<span class="c1">def</span> verify_app(record, client):<br>
+&nbsp;&nbsp;<span class="c3"># real web_search tool — this is the loop that catches errors</span><br>
+&nbsp;&nbsp;resp = client.messages.create(..., tools=[{<span class="c2">"type"</span>: <span class="c2">"web_search_20250305"</span>}], ...)
+    </div>
+
+    <div class="human-box">
+      <h4>Where a human was needed</h4>
+      <ul>
+        <li><b>Disambiguating same-named products</b> — e.g. "Waterfall" the B2B contact-enrichment API vs. "Waterfall" the Minecraft proxy server vs. "Waterfall" the R charting package, all returned by the same search.</li>
+        <li><b>Deciding "inconclusive" beats a guess</b> — iPayX's identity couldn't be confidently pinned down in the time budget (multiple unrelated "iPay*" companies exist); the agent flagged it rather than fabricating a verdict.</li>
+        <li><b>Judgment on gating language</b> — "contact sales" vs. a genuinely-hidden-but-real free signup needs a human eye; the agent surfaces the raw evidence, a person makes the final self-serve/gated call.</li>
+        <li><b>Final read-through</b> of all 100 rows for internal consistency before publishing.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section id="verification">
+  <div class="wrap">
+    <div class="s-head">
+      <div class="s-tag">03 — Verify your accuracy</div>
+      <h2>The loop caught real errors — here's the honest tally</h2>
+      <p class="s-desc">This sample was deliberately risk-weighted toward apps the first pass was least confident about (niche/newer products), plus a few spot-checks on major platforms as a control. That's why the correction rate below reads high — it is not the error rate across all 100, it's the error rate on the riskiest slice.</p>
+    </div>
+
+    <div class="ver-summary">
+      <div class="vsum"><div class="n">9</div><div class="l">apps live-verified</div></div>
+      <div class="vsum ok"><div class="n">4</div><div class="l">first pass confirmed correct</div></div>
+      <div class="vsum bad"><div class="n">4</div><div class="l">first pass wrong or outdated</div></div>
+      <div class="vsum mid"><div class="n">1</div><div class="l">inconclusive — flagged, not guessed</div></div>
+    </div>
+
+    <div class="vcards">
+      
+    <div class="vcard">
+      <div class="vcard-head">
+        <span class="vcard-name">DealCloud</span>
+        <span class="vbadge vbadge-yes">CONFIRMED</span>
+      </div>
+      <div class="vcard-via">verified via: web_fetch docs.dealcloud.com + anduintransact guide</div>
+      <div class="vcard-grid">
+        <div><span class="vlabel">First pass claimed</span><p>Gated, requires client/admin credentials</p></div>
+        <div><span class="vlabel">What verification found</span><p>Confirmed: REST+OAuth2, but API key/secret only issuable by a user with System Admin role on an existing DealCloud client site — no self-serve signup exists.</p></div>
+      </div>
+      <div class="vcard-notes"></div>
+    </div>
+    <div class="vcard">
+      <div class="vcard-head">
+        <span class="vcard-name">fanbasis</span>
+        <span class="vbadge vbadge-no">CORRECTED</span>
+      </div>
+      <div class="vcard-via">verified via: web_search &#x27;fanbasis API documentation developer&#x27;</div>
+      <div class="vcard-grid">
+        <div><span class="vlabel">First pass claimed</span><p>Not buildable - no discoverable public API documentation</p></div>
+        <div><span class="vlabel">What verification found</span><p>WRONG. Found full public docs at apidocs.fan: REST API, checkout sessions, webhooks, subscriptions, official SDKs (Node/Python/PHP/Ruby), sandbox env, API-key auth.</p></div>
+      </div>
+      <div class="vcard-notes">First-pass model knowledge simply didn&#x27;t recognize this smaller/newer product; a single search resolved it.</div>
+    </div>
+    <div class="vcard">
+      <div class="vcard-head">
+        <span class="vcard-name">Waterfall.io</span>
+        <span class="vbadge vbadge-no">CORRECTED</span>
+      </div>
+      <div class="vcard-via">verified via: web_search &#x27;Waterfall.io API developer docs&#x27;</div>
+      <div class="vcard-grid">
+        <div><span class="vlabel">First pass claimed</span><p>Not buildable - no discoverable public API reference</p></div>
+        <div><span class="vlabel">What verification found</span><p>WRONG. Waterfall.io has a real documented REST API (api.waterfall.io, x-waterfall-api-key auth) for contact/company enrichment. Onboarding path unclear (sales-touch emphasized) but API surface is real and documented.</p></div>
+      </div>
+      <div class="vcard-notes">First pass under-searched; a distinct &#x27;Waterfall&#x27; Minecraft proxy project also polluted naive searches, which the agent needs to disambiguate.</div>
+    </div>
+    <div class="vcard">
+      <div class="vcard-head">
+        <span class="vcard-name">iPayX</span>
+        <span class="vbadge vbadge-mid">INCONCLUSIVE</span>
+      </div>
+      <div class="vcard-via">verified via: web_search &#x27;iPayX API documentation&#x27;</div>
+      <div class="vcard-grid">
+        <div><span class="vlabel">First pass claimed</span><p>Not buildable from public docs (low confidence)</p></div>
+        <div><span class="vlabel">What verification found</span><p>Still inconclusive after verification - search surfaced a same-named but possibly-different &#x27;iPayX Protocol&#x27; FX audit MCP tool, plus many unrelated &#x27;iPay&#x27; payment companies (Ghana, Africa, Indonesia, Ukraine). Could not confidently resolve identity.</p></div>
+      </div>
+      <div class="vcard-notes">Honest miss: this is an app that defeated clean verification in the time budget. Flagged rather than guessed.</div>
+    </div>
+    <div class="vcard">
+      <div class="vcard-head">
+        <span class="vcard-name">Consensus</span>
+        <span class="vbadge vbadge-no">CORRECTED</span>
+      </div>
+      <div class="vcard-via">verified via: web_search &#x27;Consensus app API for developers&#x27;</div>
+      <div class="vcard-grid">
+        <div><span class="vlabel">First pass claimed</span><p>Not buildable - no discoverable public developer API/program</p></div>
+        <div><span class="vlabel">What verification found</span><p>WRONG. Consensus has both an official MCP server (self-serve, free account) and a formal REST API (application-gated, $0.10/call baseline).</p></div>
+      </div>
+      <div class="vcard-notes">First pass missed the MCP entirely, which is the most relevant finding for Composio&#x27;s purposes.</div>
+    </div>
+    <div class="vcard">
+      <div class="vcard-head">
+        <span class="vcard-name">Ahrefs</span>
+        <span class="vbadge vbadge-no">CORRECTED</span>
+      </div>
+      <div class="vcard-via">verified via: web_search &#x27;Ahrefs API pricing enterprise plan access 2026&#x27;</div>
+      <div class="vcard-grid">
+        <div><span class="vlabel">First pass claimed</span><p>Blocked - API only available on Enterprise-tier subscription</p></div>
+        <div><span class="vlabel">What verification found</span><p>PARTIALLY WRONG / OUTDATED. Ahrefs opened API access to all paid plans (Lite+) in 2026 with tiered row limits; only *unlimited* access is Enterprise-only. Ahrefs also shipped an official MCP server in 2026 that the first pass missed entirely.</p></div>
+      </div>
+      <div class="vcard-notes">Classic stale-knowledge error: true as of the model&#x27;s training cutoff, false as of 2026. This is exactly the kind of drift verification loops are meant to catch.</div>
+    </div>
+    <div class="vcard">
+      <div class="vcard-head">
+        <span class="vcard-name">Otter AI</span>
+        <span class="vbadge vbadge-yes">CONFIRMED</span>
+      </div>
+      <div class="vcard-via">verified via: web_search &#x27;Otter.ai API developer access self-serve OR MCP server&#x27;</div>
+      <div class="vcard-grid">
+        <div><span class="vlabel">First pass claimed</span><p>Gated - API not broadly self-serve; MCP server exists for business tiers</p></div>
+        <div><span class="vlabel">What verification found</span><p>CONFIRMED. Official OAuth-based MCP server exists (mcp.otter.ai) but is gated to Business/Enterprise workspaces with admin provisioning; help center states &#x27;we currently do not have a public API key at this time.&#x27;</p></div>
+      </div>
+      <div class="vcard-notes">First-pass nuance held up under a live check.</div>
+    </div>
+    <div class="vcard">
+      <div class="vcard-head">
+        <span class="vcard-name">Slack</span>
+        <span class="vbadge vbadge-yes">CONFIRMED</span>
+      </div>
+      <div class="vcard-via">verified via: web_search &#x27;Slack MCP server official Notion MCP server official 2026&#x27;</div>
+      <div class="vcard-grid">
+        <div><span class="vlabel">First pass claimed</span><p>Official Slack MCP exists, self-serve OAuth</p></div>
+        <div><span class="vlabel">What verification found</span><p>CONFIRMED. Official Slack MCP server at mcp.slack.com, OAuth, admin-approved, free to use on any Slack plan (some features need paid plan).</p></div>
+      </div>
+      <div class="vcard-notes">Major-platform claim held up.</div>
+    </div>
+    <div class="vcard">
+      <div class="vcard-head">
+        <span class="vcard-name">Notion</span>
+        <span class="vbadge vbadge-yes">CONFIRMED</span>
+      </div>
+      <div class="vcard-via">verified via: web_search &#x27;Slack MCP server official Notion MCP server official 2026&#x27;</div>
+      <div class="vcard-grid">
+        <div><span class="vlabel">First pass claimed</span><p>Official Notion MCP exists, self-serve</p></div>
+        <div><span class="vlabel">What verification found</span><p>CONFIRMED. Notion&#x27;s hosted MCP server provides OAuth-based real-time read/write access; official and self-serve.</p></div>
+      </div>
+      <div class="vcard-notes">Major-platform claim held up.</div>
+    </div>
+    </div>
+  </div>
+</section>
+
+<section id="findings">
+  <div class="wrap">
+    <div class="s-head">
+      <div class="s-tag">04 — The findings</div>
+      <h2>All 100 apps, filterable</h2>
+      <p class="s-desc">Post-verification data. Rows flagged during the verification pass carry their corrected values, not the original first-pass guess.</p>
+    </div>
+
+    <div class="filters">
+      <input type="text" id="searchBox" placeholder="Search app name…">
+      <select id="catFilter"><option value="">All categories</option><option value="CRM &amp; Sales">CRM &amp; Sales</option><option value="Support &amp; Helpdesk">Support &amp; Helpdesk</option><option value="Communications &amp; Messaging">Communications &amp; Messaging</option><option value="Marketing, Ads, Email &amp; Social">Marketing, Ads, Email &amp; Social</option><option value="Ecommerce">Ecommerce</option><option value="Data, SEO &amp; Scraping">Data, SEO &amp; Scraping</option><option value="Developer, Infra &amp; Data Platforms">Developer, Infra &amp; Data Platforms</option><option value="Productivity &amp; Project Management">Productivity &amp; Project Management</option><option value="Finance &amp; Fintech">Finance &amp; Fintech</option><option value="AI, Research &amp; Media-native">AI, Research &amp; Media-native</option></select>
+      <select id="gateFilter">
+        <option value="">Self-serve / gated — all</option>
+        <option value="g-self">Self-serve only</option>
+        <option value="g-gated">Gated only</option>
+        <option value="g-mixed">Mixed</option>
+      </select>
+      <select id="mcpFilter">
+        <option value="">MCP — all</option>
+        <option value="m-yes">Has MCP</option>
+        <option value="m-no">No MCP</option>
+      </select>
+      <span class="filter-count" id="filterCount">100 apps</span>
+    </div>
+
+    <div class="table-scroll">
+      <table id="appsTable">
+        <thead>
+          <tr>
+            <th>#</th><th>App</th><th>Category</th><th>Auth</th><th>Access model</th>
+            <th>API surface</th><th>MCP</th><th>Verdict</th><th>Blocker</th><th>Evidence</th>
+          </tr>
+        </thead>
+        <tbody>
+          
+    
+    <tr data-cat="CRM &amp; Sales" data-gate="g-self" data-verdict="v-yes" data-mcp="m-yes" data-name="salesforce">
+      <td class="num">001</td>
+      <td class="app-name">Salesforce<span class="one-liner">Enterprise CRM and platform for sales, service, and custom apps.</span></td>
+      <td class="cat-cell">CRM &amp; Sales</td>
+      <td>OAuth2</td>
+      <td><span class="pill g-self">Self-serve</span><span class="sub">Self-serve (free dev/trial org)</span></td>
+      <td>Broad REST + SOAP + Bulk + GraphQL (public, extensive)</td>
+      <td><span class="pill m-yes">MCP</span></td>
+      <td><span class="pill v-yes">Buildable today</span></td>
+      <td class="blocker-cell">None major; complexity of object model</td>
+      <td><a href="https://developer.salesforce.com/docs" target="_blank" rel="noopener">source</a></td>
+    </tr>
+    <tr data-cat="CRM &amp; Sales" data-gate="g-self" data-verdict="v-yes" data-mcp="m-yes" data-name="hubspot">
+      <td class="num">002</td>
+      <td class="app-name">HubSpot<span class="one-liner">CRM plus marketing/sales/service hub.</span></td>
+      <td class="cat-cell">CRM &amp; Sales</td>
+      <td>OAuth2 (and private app tokens)</td>
+      <td><span class="pill g-self">Self-serve</span><span class="sub">Self-serve (free dev account)</span></td>
+      <td>Broad REST, well documented</td>
+      <td><span class="pill m-yes">MCP</span></td>
+      <td><span class="pill v-yes">Buildable today</span></td>
+      <td class="blocker-cell">None</td>
+      <td><a href="https://developers.hubspot.com/docs/api/overview" target="_blank" rel="noopener">source</a></td>
+    </tr>
+    <tr data-cat="CRM &amp; Sales" data-gate="g-self" data-verdict="v-yes" data-mcp="m-no" data-name="pipedrive">
+      <td class="num">003</td>
+      <td class="app-name">Pipedrive<span class="one-liner">Sales pipeline CRM for small/mid teams.</span></td>
+      <td class="cat-cell">CRM &amp; Sales</td>
+      <td>OAuth2 + API token</td>
+      <td><span class="pill g-self">Self-serve</span><span class="sub">Self-serve (free trial)</span></td>
+      <td>Broad REST v1/v2</td>
+      <td><span class="pill m-no">—</span></td>
+      <td><span class="pill v-yes">Buildable today</span></td>
+      <td class="blocker-cell">None</td>
+      <td><a href="https://developers.pipedrive.com/docs/api/v1" target="_blank" rel="noopener">source</a></td>
+    </tr>
+    <tr data-cat="CRM &amp; Sales" data-gate="g-self" data-verdict="v-yes" data-mcp="m-yes" data-name="attio">
+      <td class="num">004</td>
+      <td class="app-name">Attio<span class="one-liner">Modern flexible/relational CRM.</span></td>
+      <td class="cat-cell">CRM &amp; Sales</td>
+      <td>OAuth2 + API key</td>
+      <td><span class="pill g-self">Self-serve</span><span class="sub">Self-serve (free plan)</span></td>
+      <td>Broad REST, modern docs</td>
+      <td><span class="pill m-yes">MCP</span></td>
+      <td><span class="pill v-yes">Buildable today</span></td>
+      <td class="blocker-cell">None</td>
+      <td><a href="https://developers.attio.com/" target="_blank" rel="noopener">source</a></td>
+    </tr>
+    <tr data-cat="CRM &amp; Sales" data-gate="g-self" data-verdict="v-yes" data-mcp="m-no" data-name="twenty">
+      <td class="num">005</td>
+      <td class="app-name">Twenty<span class="one-liner">Open-source CRM alternative to Salesforce.</span></td>
+      <td class="cat-cell">CRM &amp; Sales</td>
+      <td>API key / OAuth (self-hosted)</td>
+      <td><span class="pill g-self">Self-serve</span><span class="sub">Self-serve (open source, self-host or cloud trial)</span></td>
+      <td>REST + GraphQL, moderate breadth</td>
+      <td><span class="pill m-no">—</span></td>
+      <td><span class="pill v-yes">Buildable today</span></td>
+      <td class="blocker-cell">Self-hosting adds ops overhead</td>
+      <td><a href="https://twenty.com/developers" target="_blank" rel="noopener">source</a></td>
+    </tr>
+    <tr data-cat="CRM &amp; Sales" data-gate="g-self" data-verdict="v-caveat" data-mcp="m-no" data-name="podio">
+      <td class="num">006</td>
+      <td class="app-name">Podio<span class="one-liner">Customizable work/CRM platform (Citrix-owned).</span></td>
+      <td class="cat-cell">CRM &amp; Sales</td>
+      <td>OAuth2</td>
+      <td><span class="pill g-self">Self-serve</span><span class="sub">Self-serve (free plan) - product in maintenance mode</span></td>
+      <td>REST, moderate, docs aging</td>
+      <td><span class="pill m-no">—</span></td>
+      <td><span class="pill v-caveat">Buildable, low priority</span></td>
+      <td class="blocker-cell">Product deprioritized by vendor, thin ecosystem</td>
+      <td><a href="https://developers.podio.com/" target="_blank" rel="noopener">source</a></td>
+    </tr>
+    <tr data-cat="CRM &amp; Sales" data-gate="g-self" data-verdict="v-yes" data-mcp="m-no" data-name="zoho crm">
+      <td class="num">007</td>
+      <td class="app-name">Zoho CRM<span class="one-liner">CRM module of the Zoho suite.</span></td>
+      <td class="cat-cell">CRM &amp; Sales</td>
+      <td>OAuth2</td>
+      <td><span class="pill g-self">Self-serve</span><span class="sub">Self-serve (free tier)</span></td>
+      <td>Broad REST</td>
+      <td><span class="pill m-no">—</span></td>
+      <td><span class="pill v-yes">Buildable today</span></td>
+      <td class="blocker-cell">None</td>
+      <td><a href="https://www.zoho.com/crm/developer/docs/api/v6/" target="_blank" rel="noopener">source</a></td>
+    </tr>
+    <tr data-cat="CRM &amp; Sales" data-gate="g-self" data-verdict="v-yes" data-mcp="m-no" data-name="close">
+      <td class="num">008</td>
+      <td class="app-name">Close<span class="one-liner">Sales CRM with built-in calling/email.</span></td>
+      <td class="cat-cell">CRM &amp; Sales</td>
+      <td>API key (Basic) + OAuth2</td>
+      <td><span class="pill g-self">Self-serve</span><span class="sub">Self-serve (free trial)</span></td>
+      <td>Broad REST</td>
+      <td><span class="pill m-no">—</span></td>
+      <td><span class="pill v-yes">Buildable today</span></td>
+      <td class="blocker-cell">None</td>
+      <td><a href="https://developer.close.com/" target="_blank" rel="noopener">source</a></td>
+    </tr>
+    <tr data-cat="CRM &amp; Sales" data-gate="g-self" data-verdict="v-yes" data-mcp="m-no" data-name="copper">
+      <td class="num">009</td>
+      <td class="app-name">Copper<span class="one-liner">CRM built for Google Workspace users.</span></td>
+      <td class="cat-cell">CRM &amp; Sales</td>
+      <td>API key + OAuth2</td>
+      <td><span class="pill g-self">Self-serve</span><span class="sub">Self-serve (free trial)</span></td>
+      <td>Moderate REST</td>
+      <td><span class="pill m-no">—</span></td>
+      <td><span class="pill v-yes">Buildable today</span></td>
+      <td class="blocker-cell">None</td>
+      <td><a href="https://developer.copper.com/" target="_blank" rel="noopener">source</a></td>
+    </tr>
+    <tr data-cat="CRM &amp; Sales" data-gate="g-gated" data-verdict="v-no" data-mcp="m-no" data-name="dealcloud">
+      <td class="num">010</td>
+      <td class="app-name">DealCloud<span class="one-liner">CRM/deal management for capital markets firms.</span></td>
+      <td class="cat-cell">CRM &amp; Sales</td>
+      <td>OAuth2 (client credentials)</td>
+      <td><span class="pill g-gated">Gated</span><span class="sub">Gated (enterprise, sales-led onboarding)</span></td>
+      <td>REST, documented but access-gated</td>
+      <td><span class="pill m-no">—</span></td>
+      <td><span class="pill v-no">Blocked without partnership</span></td>
+      <td class="blocker-cell">Requires client contract / admin-issued credentials</td>
+      <td><a href="https://api.docs.dealcloud.com/" target="_blank" rel="noopener">source</a></td>
+    </tr>
+    <tr data-cat="Support &amp; Helpdesk" data-gate="g-self" data-verdict="v-yes" data-mcp="m-no" data-name="zendesk">
+      <td class="num">011</td>
+      <td class="app-name">Zendesk<span class="one-liner">Customer service/ticketing platform.</span></td>
+      <td class="cat-cell">Support &amp; Helpdesk</td>
+      <td>OAuth2 + API token (Basic)</td>
+      <td><span class="pill g-self">Self-serve</span><span class="sub">Self-serve (free trial)</span></td>
+      <td>Very broad REST</td>
+      <td><span class="pill m-no">—</span></td>
+      <td><span class="pill v-yes">Buildable today</span></td>
+      <td class="blocker-cell">None</td>
+      <td><a href="https://developer.zendesk.com/api-reference/" target="_blank" rel="noopener">source</a></td>
+    </tr>
+    <tr data-cat="Support &amp; Helpdesk" data-gate="g-self" data-verdict="v-yes" data-mcp="m-yes" data-name="intercom">
+      <td class="num">012</td>
+      <td class="app-name">Intercom<span class="one-liner">Customer messaging and support platform.</span></td>
+      <td class="cat-cell">Support &amp; Helpdesk</td>
+      <td>OAuth2 + access token</td>
+      <td><span class="pill g-self">Self-serve</span><span class="sub">Self-serve (free trial)</span></td>
+      <td>Broad REST</td>
+      <td><span class="pill m-yes">MCP</span></td>
+      <td><span class="pill v-yes">Buildable today</span></td>
+      <td class="blocker-cell">None</td>
+      <td><a href="https://developers.intercom.com/" target="_blank" rel="noopener">source</a></td>
+    </tr>
+    <tr data-cat="Support &amp; Helpdesk" data-gate="g-self" data-verdict="v-yes" data-mcp="m-no" data-name="freshdesk">
+      <td class="num">013</td>
+      <td class="app-name">Freshdesk<span class="one-liner">Helpdesk/ticketing SaaS by Freshworks.</span></td>
+      <td class="cat-cell">Support &amp; Helpdesk</td>
+      <td>API key + OAuth2</td>
+      <td><span class="pill g-self">Self-serve</span><span class="sub">Self-serve (free trial)</span></td>
+      <td>Broad REST</td>
+      <td><span class="pill m-no">—</span></td>
+      <td><span class="pill v-yes">Buildable today</span></td>
+      <td class="blocker-cell">None</td>
+      <td><a href="https://developers.freshdesk.com/api/" target="_blank" rel="noopener">source</a></td>
+    </tr>
+    <tr data-cat="Support &amp; Helpdesk" data-gate="g-self" data-verdict="v-yes" data-mcp="m-no" data-name="front">
+      <td class="num">014</td>
+      <td class="app-name">Front<span class="one-liner">Shared inbox / customer comms platform.</span></td>
+      <td class="cat-cell">Support &amp; Helpdesk</td>
+      <td>OAuth2 + API token</td>
+      <td><span class="pill g-self">Self-serve</span><span class="sub">Self-serve (trial, but full API needs paid plan)</span></td>
+      <td>Broad REST</td>
+      <td><span class="pill m-no">—</span></td>
+      <td><span class="pill v-yes">Buildable today</span></td>
+      <td class="blocker-cell">API access tier-gated on some plans</td>
+      <td><a href="https://dev.frontapp.com/" target="_blank" rel="noopener">source</a></td>
+    </tr>
+    <tr data-cat="Support &amp; Helpdesk" data-gate="g-self" data-verdict="v-yes" data-mcp="m-no" data-name="pylon">
+      <td class="num">015</td>
+      <td class="app-name">Pylon<span class="one-liner">B2B support/helpdesk tool for SaaS companies.</span></td>
+      <td class="cat-cell">Support &amp; Helpdesk</td>
+      <td>API key</td>
+      <td><span class="pill g-self">Self-serve</span><span class="sub">Self-serve (trial)</span></td>
+      <td>Moderate REST, newer product</td>
+      <td><span class="pill m-no">—</span></td>
+      <td><span class="pill v-yes">Buildable today</span></td>
+      <td class="blocker-cell">Smaller API surface, newer/less mature docs</td>
+      <td><a href="https://docs.usepylon.com/" target="_blank" rel="noopener">source</a></td>
+    </tr>
+    <tr data-cat="Support &amp; Helpdesk" data-gate="g-self" data-verdict="v-yes" data-mcp="m-no" data-name="liveagent">
+      <td class="num">016</td>
+      <td class="app-name">LiveAgent<span class="one-liner">Multichannel helpdesk software.</span></td>
+      <td class="cat-cell">Support &amp; Helpdesk</td>
+      <td>API key</td>
+      <td><span class="pill g-self">Self-serve</span><span class="sub">Self-serve (free trial)</span></td>
+      <td>Moderate REST</td>
+      <td><span class="pill m-no">—</span></td>
+      <td><span class="pill v-yes">Buildable today</span></td>
+      <td class="blocker-cell">None</td>
+      <td><a href="https://www.liveagent.com/api/" target="_blank" rel="noopener">source</a></td>
+    </tr>
+    <tr data-cat="Support &amp; Helpdesk" data-gate="g-self" data-verdict="v-yes" data-mcp="m-no" data-name="plain">
+      <td class="num">017</td>
+      <td class="app-name">Plain<span class="one-liner">B2B support tool built API-first.</span></td>
+      <td class="cat-cell">Support &amp; Helpdesk</td>
+      <td>API key + OAuth2</td>
+      <td><span class="pill g-self">Self-serve</span><span class="sub">Self-serve (free tier)</span></td>
+      <td>Modern GraphQL API, well documented</td>
+      <td><span class="pill m-no">—</span></td>
+      <td><span class="pill v-yes">Buildable today</span></td>
+      <td class="blocker-cell">None</td>
+      <td><a href="https://www.plain.com/docs/api-reference/introduction" target="_blank" rel="noopener">source</a></td>
+    </tr>
+    <tr data-cat="Support &amp; Helpdesk" data-gate="g-self" data-verdict="v-yes" data-mcp="m-no" data-name="help scout">
+      <td class="num">018</td>
+      <td class="app-name">Help Scout<span class="one-liner">Email-based helpdesk for small teams.</span></td>
+      <td class="cat-cell">Support &amp; Helpdesk</td>
+      <td>OAuth2</td>
+      <td><span class="pill g-self">Self-serve</span><span class="sub">Self-serve (free trial)</span></td>
+      <td>Broad REST</td>
+      <td><span class="pill m-no">—</span></td>
+      <td><span class="pill v-yes">Buildable today</span></td>
+      <td class="blocker-cell">None</td>
+      <td><a href="https://developer.helpscout.com/" target="_blank" rel="noopener">source</a></td>
+    </tr>
+    <tr data-cat="Support &amp; Helpdesk" data-gate="g-self" data-verdict="v-yes" data-mcp="m-no" data-name="gorgias">
+      <td class="num">019</td>
+      <td class="app-name">Gorgias<span class="one-liner">Helpdesk built for ecommerce (Shopify-centric).</span></td>
+      <td class="cat-cell">Support &amp; Helpdesk</td>
+      <td>OAuth2 + API key</td>
+      <td><span class="pill g-self">Self-serve</span><span class="sub">Self-serve (free trial)</span></td>
+      <td>Broad REST</td>
+      <td><span class="pill m-no">—</span></td>
+      <td><span class="pill v-yes">Buildable today</span></td>
+      <td class="blocker-cell">None</td>
+      <td><a href="https://developers.gorgias.com/" target="_blank" rel="noopener">source</a></td>
+    </tr>
+    <tr data-cat="Support &amp; Helpdesk" data-gate="g-gated" data-verdict="v-no" data-mcp="m-no" data-name="gladly">
+      <td class="num">020</td>
+      <td class="app-name">Gladly<span class="one-liner">Customer-centric support platform for enterprise CX.</span></td>
+      <td class="cat-cell">Support &amp; Helpdesk</td>
+      <td>API key (Basic) + OAuth2</td>
+      <td><span class="pill g-gated">Gated</span><span class="sub">Gated (sales demo required, no free signup)</span></td>
+      <td>REST, documented, access requires paid account</td>
+      <td><span class="pill m-no">—</span></td>
+      <td><span class="pill v-no">Blocked without sales contact</span></td>
+      <td class="blocker-cell">No self-serve signup; enterprise sales gate</td>
+      <td><a href="https://developer.gladly.com/" target="_blank" rel="noopener">source</a></td>
+    </tr>
+    <tr data-cat="Communications &amp; Messaging" data-gate="g-self" data-verdict="v-yes" data-mcp="m-yes" data-name="slack">
+      <td class="num">021</td>
+      <td class="app-name">Slack<span class="one-liner">Team chat and workflow platform.</span></td>
+      <td class="cat-cell">Communications &amp; Messaging</td>
+      <td>OAuth2</td>
+      <td><span class="pill g-self">Self-serve</span><span class="sub">Self-serve (free workspace)</span></td>
+      <td>Very broad REST + Events + Socket Mode</td>
+      <td><span class="pill m-yes">MCP</span></td>
+      <td><span class="pill v-yes">Buildable today</span></td>
+      <td class="blocker-cell">None</td>
+      <td><a href="https://api.slack.com/" target="_blank" rel="noopener">source</a></td>
+    </tr>
+    <tr data-cat="Communications &amp; Messaging" data-gate="g-self" data-verdict="v-yes" data-mcp="m-yes" data-name="twilio">
+      <td class="num">022</td>
+      <td class="app-name">Twilio<span class="one-liner">Programmable SMS/voice/video APIs.</span></td>
+      <td class="cat-cell">Communications &amp; Messaging</td>
+      <td>API key (Basic) + token</td>
+      <td><span class="pill g-self">Self-serve</span><span class="sub">Self-serve (free trial credit)</span></td>
+      <td>Very broad REST</td>
+      <td><span class="pill m-yes">MCP</span></td>
+      <td><span class="pill v-yes">Buildable today</span></td>
+      <td class="blocker-cell">None</td>
+      <td><a href="https://www.twilio.com/docs/usage/api" target="_blank" rel="noopener">source</a></td>
+    </tr>
+    <tr data-cat="Communications &amp; Messaging" data-gate="g-self" data-verdict="v-yes" data-mcp="m-no" data-name="zoho cliq">
+      <td class="num">023</td>
+      <td class="app-name">Zoho Cliq<span class="one-liner">Team chat app in the Zoho suite.</span></td>
+      <td class="cat-cell">Communications &amp; Messaging</td>
+      <td>OAuth2</td>
+      <td><span class="pill g-self">Self-serve</span><span class="sub">Self-serve (free plan)</span></td>
+      <td>Moderate REST</td>
+      <td><span class="pill m-no">—</span></td>
+      <td><span class="pill v-yes">Buildable today</span></td>
+      <td class="blocker-cell">None</td>
+      <td><a href="https://www.zoho.com/cliq/help/platform/api-access.html" target="_blank" rel="noopener">source</a></td>
+    </tr>
+    <tr data-cat="Communications &amp; Messaging" data-gate="g-self" data-verdict="v-yes" data-mcp="m-no" data-name="lark (larksuite)">
+      <td class="num">024</td>
+      <td class="app-name">Lark (Larksuite)<span class="one-liner">All-in-one collaboration suite (chat, docs, calendar).</span></td>
+      <td class="cat-cell">Communications &amp; Messaging</td>
+      <td>OAuth2 + app credentials</td>
+      <td><span class="pill g-self">Self-serve</span><span class="sub">Self-serve (free tier)</span></td>
+      <td>Broad REST</td>
+      <td><span class="pill m-no">—</span></td>
+      <td><span class="pill v-yes">Buildable today</span></td>
+      <td class="blocker-cell">None</td>
+      <td><a href="https://open.larksuite.com/document" target="_blank" rel="noopener">source</a></td>
+    </tr>
+    <tr data-cat="Communications &amp; Messaging" data-gate="g-self" data-verdict="v-caveat" data-mcp="m-no" data-name="pumble">
+      <td class="num">025</td>
+      <td class="app-name">Pumble<span class="one-liner">Slack-alternative team chat app.</span></td>
+      <td class="cat-cell">Communications &amp; Messaging</td>
+      <td>API key</td>
+      <td><span class="pill g-self">Self-serve</span><span class="sub">Self-serve (free plan)</span></td>
+      <td>Thin REST, limited docs</td>
+      <td><span class="pill m-no">—</span></td>
+      <td><span class="pill v-caveat">Limited buildability</span></td>
+      <td class="blocker-cell">Very small public API surface</td>
+      <td><a href="https://pumble.com/help/api" target="_blank" rel="noopener">source</a></td>
+    </tr>
+    <tr data-cat="Communications &amp; Messaging" data-gate="g-self" data-verdict="v-yes" data-mcp="m-yes" data-name="discord">
+      <td class="num">026</td>
+      <td class="app-name">Discord<span class="one-liner">Chat/community platform (voice, text, bots).</span></td>
+      <td class="cat-cell">Communications &amp; Messaging</td>
+      <td>OAuth2 + bot token</td>
+      <td><span class="pill g-self">Self-serve</span><span class="sub">Self-serve (free)</span></td>
+      <td>Very broad REST + Gateway</td>
+      <td><span class="pill m-yes">MCP</span></td>
+      <td><span class="pill v-yes">Buildable today</span></td>
+      <td class="blocker-cell">None</td>
+      <td><a href="https://discord.com/developers/docs/intro" target="_blank" rel="noopener">source</a></td>
+    </tr>
+    <tr data-cat="Communications &amp; Messaging" data-gate="g-self" data-verdict="v-yes" data-mcp="m-yes" data-name="telegram">
+      <td class="num">027</td>
+      <td class="app-name">Telegram<span class="one-liner">Messaging app with bot platform.</span></td>
+      <td class="cat-cell">Communications &amp; Messaging</td>
+      <td>Bot token / MTProto for user API</td>
+      <td><span class="pill g-self">Self-serve</span><span class="sub">Self-serve (free)</span></td>
+      <td>Broad Bot API; separate lower-level client API</td>
+      <td><span class="pill m-yes">MCP</span></td>
+      <td><span class="pill v-yes">Buildable today</span></td>
+      <td class="blocker-cell">User-account automation restricted by ToS</td>
+      <td><a href="https://core.telegram.org/bots/api" target="_blank" rel="noopener">source</a></td>
+    </tr>
+    <tr data-cat="Communications &amp; Messaging" data-gate="g-mixed" data-verdict="v-caveat" data-mcp="m-no" data-name="whatsapp business">
+      <td class="num">028</td>
+      <td class="app-name">WhatsApp Business<span class="one-liner">Business messaging on WhatsApp via Meta.</span></td>
+      <td class="cat-cell">Communications &amp; Messaging</td>
+      <td>OAuth2 + system user token</td>
+      <td><span class="pill g-mixed">Mixed</span><span class="sub">Mixed (dev/test self-serve; production needs Meta Business verification)</span></td>
+      <td>Broad REST (Cloud API)</td>
+      <td><span class="pill m-no">—</span></td>
+      <td><span class="pill v-caveat">Buildable, gated for production scale</span></td>
+      <td class="blocker-cell">Business verification + template approval for production</td>
+      <td><a href="https://developers.facebook.com/docs/whatsapp" target="_blank" rel="noopener">source</a></td>
+    </tr>
+    <tr data-cat="Communications &amp; Messaging" data-gate="g-self" data-verdict="v-yes" data-mcp="m-no" data-name="aircall">
+      <td class="num">029</td>
+      <td class="app-name">Aircall<span class="one-liner">Cloud call center / VoIP phone system.</span></td>
+      <td class="cat-cell">Communications &amp; Messaging</td>
+      <td>OAuth2 + API key (Basic)</td>
+      <td><span class="pill g-self">Self-serve</span><span class="sub">Self-serve (trial)</span></td>
+      <td>Moderate REST</td>
+      <td><span class="pill m-no">—</span></td>
+      <td><span class="pill v-yes">Buildable today</span></td>
+      <td class="blocker-cell">None</td>
+      <td><a href="https://developer.aircall.io/" target="_blank" rel="noopener">source</a></td>
+    </tr>
+    <tr data-cat="Communications &amp; Messaging" data-gate="g-self" data-verdict="v-yes" data-mcp="m-no" data-name="vonage">
+      <td class="num">030</td>
+      <td class="app-name">Vonage<span class="one-liner">Communications APIs (SMS, voice, video).</span></td>
+      <td class="cat-cell">Communications &amp; Messaging</td>
+      <td>API key/secret + JWT (OAuth2 for some products)</td>
+      <td><span class="pill g-self">Self-serve</span><span class="sub">Self-serve (free trial credit)</span></td>
+      <td>Very broad REST</td>
+      <td><span class="pill m-no">—</span></td>
+      <td><span class="pill v-yes">Buildable today</span></td>
+      <td class="blocker-cell">None</td>
+      <td><a href="https://developer.vonage.com/" target="_blank" rel="noopener">source</a></td>
+    </tr>
+    <tr data-cat="Marketing, Ads, Email &amp; Social" data-gate="g-mixed" data-verdict="v-caveat" data-mcp="m-no" data-name="google ads">
+      <td class="num">031</td>
+      <td class="app-name">Google Ads<span class="one-liner">Google&#x27;s search/display advertising platform.</span></td>
+      <td class="cat-cell">Marketing, Ads, Email &amp; Social</td>
+      <td>OAuth2</td>
+      <td><span class="pill g-mixed">Mixed</span><span class="sub">Mixed (self-serve OAuth, but API access requires developer token approval)</span></td>
+      <td>Very broad REST/gRPC (Google Ads API)</td>
+      <td><span class="pill m-no">—</span></td>
+      <td><span class="pill v-caveat">Buildable, gated approval step</span></td>
+      <td class="blocker-cell">Developer token approval (basic access is fast; standard access reviewed)</td>
+      <td><a href="https://developers.google.com/google-ads/api/docs/start" target="_blank" rel="noopener">source</a></td>
+    </tr>
+    <tr data-cat="Marketing, Ads, Email &amp; Social" data-gate="g-mixed" data-verdict="v-caveat" data-mcp="m-no" data-name="meta ads">
+      <td class="num">032</td>
+      <td class="app-name">Meta Ads<span class="one-liner">Facebook/Instagram advertising platform.</span></td>
+      <td class="cat-cell">Marketing, Ads, Email &amp; Social</td>
+      <td>OAuth2</td>
+      <td><span class="pill g-mixed">Mixed</span><span class="sub">Mixed (self-serve app creation; Marketing API access needs app review for scaled use)</span></td>
+      <td>Very broad REST (Graph API)</td>
+      <td><span class="pill m-no">—</span></td>
+      <td><span class="pill v-caveat">Buildable, gated at scale</span></td>
+      <td class="blocker-cell">App review for advanced permissions</td>
+      <td><a href="https://developers.facebook.com/docs/marketing-apis" target="_blank" rel="noopener">source</a></td>
+    </tr>
+    <tr data-cat="Marketing, Ads, Email &amp; Social" data-gate="g-gated" data-verdict="v-no" data-mcp="m-no" data-name="linkedin ads">
+      <td class="num">033</td>
+      <td class="app-name">LinkedIn Ads<span class="one-liner">LinkedIn&#x27;s advertising platform.</span></td>
+      <td class="cat-cell">Marketing, Ads, Email &amp; Social</td>
+      <td>OAuth2</td>
+      <td><span class="pill g-gated">Gated</span><span class="sub">Gated (Marketing API requires partner application/approval)</span></td>
+      <td>Broad REST, access-gated</td>
+      <td><span class="pill m-no">—</span></td>
+      <td><span class="pill v-no">Blocked without approval</span></td>
+      <td class="blocker-cell">LinkedIn Marketing Developer Platform partner approval required</td>
+      <td><a href="https://learn.microsoft.com/en-us/linkedin/marketing/" target="_blank" rel="noopener">source</a></td>
+    </tr>
+    <tr data-cat="Marketing, Ads, Email &amp; Social" data-gate="g-self" data-verdict="v-yes" data-mcp="m-no" data-name="gohighlevel">
+      <td class="num">034</td>
+      <td class="app-name">GoHighLevel<span class="one-liner">All-in-one sales/marketing CRM for agencies.</span></td>
+      <td class="cat-cell">Marketing, Ads, Email &amp; Social</td>
+      <td>OAuth2</td>
+      <td><span class="pill g-self">Self-serve</span><span class="sub">Self-serve (developer account + free trial)</span></td>
+      <td>Broad REST v2, well documented (Stoplight)</td>
+      <td><span class="pill m-no">—</span></td>
+      <td><span class="pill v-yes">Buildable today</span></td>
+      <td class="blocker-cell">None</td>
+      <td><a href="https://highlevel.stoplight.io/" target="_blank" rel="noopener">source</a></td>
+    </tr>
+    <tr data-cat="Marketing, Ads, Email &amp; Social" data-gate="g-self" data-verdict="v-yes" data-mcp="m-no" data-name="mailchimp">
+      <td class="num">035</td>
+      <td class="app-name">Mailchimp<span class="one-liner">Email marketing and automation platform.</span></td>
+      <td class="cat-cell">Marketing, Ads, Email &amp; Social</td>
+      <td>OAuth2 + API key</td>
+      <td><span class="pill g-self">Self-serve</span><span class="sub">Self-serve (free plan)</span></td>
+      <td>Broad REST</td>
+      <td><span class="pill m-no">—</span></td>
+      <td><span class="pill v-yes">Buildable today</span></td>
+      <td class="blocker-cell">None</td>
+      <td><a href="https://mailchimp.com/developer/" target="_blank" rel="noopener">source</a></td>
+    </tr>
+    <tr data-cat="Marketing, Ads, Email &amp; Social" data-gate="g-self" data-verdict="v-yes" data-mcp="m-yes" data-name="klaviyo">
+      <td class="num">036</td>
+      <td class="app-name">Klaviyo<span class="one-liner">Email/SMS marketing platform for ecommerce.</span></td>
+      <td class="cat-cell">Marketing, Ads, Email &amp; Social</td>
+      <td>API key + OAuth2</td>
+      <td><span class="pill g-self">Self-serve</span><span class="sub">Self-serve (free tier)</span></td>
+      <td>Broad REST</td>
+      <td><span class="pill m-yes">MCP</span></td>
+      <td><span class="pill v-yes">Buildable today</span></td>
+      <td class="blocker-cell">None</td>
+      <td><a href="https://developers.klaviyo.com/en" target="_blank" rel="noopener">source</a></td>
+    </tr>
+    <tr data-cat="Marketing, Ads, Email &amp; Social" data-gate="g-self" data-verdict="v-caveat" data-mcp="m-no" data-name="systeme.io">
+      <td class="num">037</td>
+      <td class="app-name">systeme.io<span class="one-liner">All-in-one funnel/course/email builder.</span></td>
+      <td class="cat-cell">Marketing, Ads, Email &amp; Social</td>
+      <td>API key</td>
+      <td><span class="pill g-self">Self-serve</span><span class="sub">Self-serve (free plan)</span></td>
+      <td>Narrow REST, limited endpoints</td>
+      <td><span class="pill m-no">—</span></td>
+      <td><span class="pill v-caveat">Limited buildability</span></td>
+      <td class="blocker-cell">Small API surface vs product scope</td>
+      <td><a href="https://systeme.io/api-documentation" target="_blank" rel="noopener">source</a></td>
+    </tr>
+    <tr data-cat="Marketing, Ads, Email &amp; Social" data-gate="g-mixed" data-verdict="v-yes" data-mcp="m-no" data-name="pinterest">
+      <td class="num">038</td>
+      <td class="app-name">Pinterest<span class="one-liner">Visual discovery/social platform with ads.</span></td>
+      <td class="cat-cell">Marketing, Ads, Email &amp; Social</td>
+      <td>OAuth2</td>
+      <td><span class="pill g-mixed">Mixed</span><span class="sub">Mixed (self-serve app; higher rate limits need review)</span></td>
+      <td>Broad REST</td>
+      <td><span class="pill m-no">—</span></td>
+      <td><span class="pill v-yes">Buildable today</span></td>
+      <td class="blocker-cell">Standard access tier approval for scale</td>
+      <td><a href="https://developers.pinterest.com/docs/api/v5/" target="_blank" rel="noopener">source</a></td>
+    </tr>
+    <tr data-cat="Marketing, Ads, Email &amp; Social" data-gate="g-self" data-verdict="v-caveat" data-mcp="m-no" data-name="threads (meta)">
+      <td class="num">039</td>
+      <td class="app-name">Threads (Meta)<span class="one-liner">Meta&#x27;s text-based social app, API for posting.</span></td>
+      <td class="cat-cell">Marketing, Ads, Email &amp; Social</td>
+      <td>OAuth2</td>
+      <td><span class="pill g-self">Self-serve</span><span class="sub">Self-serve (app review needed for public use)</span></td>
+      <td>Narrower REST (Threads API), growing</td>
+      <td><span class="pill m-no">—</span></td>
+      <td><span class="pill v-caveat">Buildable, review-gated</span></td>
+      <td class="blocker-cell">Meta app review for permissions beyond dev accounts</td>
+      <td><a href="https://developers.facebook.com/docs/threads" target="_blank" rel="noopener">source</a></td>
+    </tr>
+    <tr data-cat="Marketing, Ads, Email &amp; Social" data-gate="g-self" data-verdict="v-yes" data-mcp="m-no" data-name="sendgrid">
+      <td class="num">040</td>
+      <td class="app-name">SendGrid<span class="one-liner">Transactional/marketing email delivery API (Twilio-owned).</span></td>
+      <td class="cat-cell">Marketing, Ads, Email &amp; Social</td>
+      <td>API key</td>
+      <td><span class="pill g-self">Self-serve</span><span class="sub">Self-serve (free tier)</span></td>
+      <td>Broad REST</td>
+      <td><span class="pill m-no">—</span></td>
+      <td><span class="pill v-yes">Buildable today</span></td>
+      <td class="blocker-cell">None</td>
+      <td><a href="https://www.twilio.com/docs/sendgrid/api-reference" target="_blank" rel="noopener">source</a></td>
+    </tr>
+    <tr data-cat="Ecommerce" data-gate="g-self" data-verdict="v-yes" data-mcp="m-yes" data-name="shopify">
+      <td class="num">041</td>
+      <td class="app-name">Shopify<span class="one-liner">Leading ecommerce storefront/platform.</span></td>
+      <td class="cat-cell">Ecommerce</td>
+      <td>OAuth2 (custom apps use admin token)</td>
+      <td><span class="pill g-self">Self-serve</span><span class="sub">Self-serve (free dev store)</span></td>
+      <td>Very broad REST + GraphQL Admin API</td>
+      <td><span class="pill m-yes">MCP</span></td>
+      <td><span class="pill v-yes">Buildable today</span></td>
+      <td class="blocker-cell">None</td>
+      <td><a href="https://shopify.dev/docs/api" target="_blank" rel="noopener">source</a></td>
+    </tr>
+    <tr data-cat="Ecommerce" data-gate="g-self" data-verdict="v-yes" data-mcp="m-no" data-name="woocommerce">
+      <td class="num">042</td>
+      <td class="app-name">WooCommerce<span class="one-liner">WordPress ecommerce plugin.</span></td>
+      <td class="cat-cell">Ecommerce</td>
+      <td>API key (Basic/OAuth1-style consumer key/secret)</td>
+      <td><span class="pill g-self">Self-serve</span><span class="sub">Self-serve (self-hosted, free)</span></td>
+      <td>Broad REST</td>
+      <td><span class="pill m-no">—</span></td>
+      <td><span class="pill v-yes">Buildable today</span></td>
+      <td class="blocker-cell">Requires a WooCommerce store instance</td>
+      <td><a href="https://woocommerce.com/document/woocommerce-rest-api/" target="_blank" rel="noopener">source</a></td>
+    </tr>
+    <tr data-cat="Ecommerce" data-gate="g-self" data-verdict="v-yes" data-mcp="m-no" data-name="bigcommerce">
+      <td class="num">043</td>
+      <td class="app-name">BigCommerce<span class="one-liner">Hosted ecommerce platform.</span></td>
+      <td class="cat-cell">Ecommerce</td>
+      <td>OAuth2 + API token</td>
+      <td><span class="pill g-self">Self-serve</span><span class="sub">Self-serve (free trial)</span></td>
+      <td>Broad REST + GraphQL (storefront)</td>
+      <td><span class="pill m-no">—</span></td>
+      <td><span class="pill v-yes">Buildable today</span></td>
+      <td class="blocker-cell">None</td>
+      <td><a href="https://developer.bigcommerce.com/docs/rest" target="_blank" rel="noopener">source</a></td>
+    </tr>
+    <tr data-cat="Ecommerce" data-gate="g-gated" data-verdict="v-no" data-mcp="m-no" data-name="salesforce commerce cloud">
+      <td class="num">044</td>
+      <td class="app-name">Salesforce Commerce Cloud<span class="one-liner">Enterprise ecommerce platform on Salesforce.</span></td>
+      <td class="cat-cell">Ecommerce</td>
+      <td>OAuth2</td>
+      <td><span class="pill g-gated">Gated</span><span class="sub">Gated (enterprise license required)</span></td>
+      <td>Broad REST/SCAPI, access requires org</td>
+      <td><span class="pill m-no">—</span></td>
+      <td><span class="pill v-no">Blocked without paid org</span></td>
+      <td class="blocker-cell">Requires provisioned Commerce Cloud instance (paid)</td>
+      <td><a href="https://developer.salesforce.com/docs/commerce" target="_blank" rel="noopener">source</a></td>
+    </tr>
+    <tr data-cat="Ecommerce" data-gate="g-mixed" data-verdict="v-caveat" data-mcp="m-no" data-name="magento (adobe commerce)">
+      <td class="num">045</td>
+      <td class="app-name">Magento (Adobe Commerce)<span class="one-liner">Enterprise/open-source ecommerce platform.</span></td>
+      <td class="cat-cell">Ecommerce</td>
+      <td>OAuth2 (Admin token/Integration tokens)</td>
+      <td><span class="pill g-mixed">Mixed</span><span class="sub">Mixed (open-source self-serve; Adobe Commerce cloud is gated/paid)</span></td>
+      <td>Broad REST + GraphQL</td>
+      <td><span class="pill m-no">—</span></td>
+      <td><span class="pill v-caveat">Buildable</span></td>
+      <td class="blocker-cell">Adobe Commerce (paid) requires license; OSS requires self-hosting</td>
+      <td><a href="https://developer.adobe.com/commerce/webapi/" target="_blank" rel="noopener">source</a></td>
+    </tr>
+    <tr data-cat="Ecommerce" data-gate="g-self" data-verdict="v-caveat" data-mcp="m-no" data-name="squarespace">
+      <td class="num">046</td>
+      <td class="app-name">Squarespace<span class="one-liner">Website builder with ecommerce capability.</span></td>
+      <td class="cat-cell">Ecommerce</td>
+      <td>OAuth2 / API key</td>
+      <td><span class="pill g-self">Self-serve</span><span class="sub">Self-serve (Commerce plan required for API keys)</span></td>
+      <td>Narrower REST, commerce-focused</td>
+      <td><span class="pill m-no">—</span></td>
+      <td><span class="pill v-caveat">Buildable, paid-plan gated</span></td>
+      <td class="blocker-cell">API keys require a paid Commerce Advanced plan</td>
+      <td><a href="https://developers.squarespace.com/" target="_blank" rel="noopener">source</a></td>
+    </tr>
+    <tr data-cat="Ecommerce" data-gate="g-self" data-verdict="v-yes" data-mcp="m-no" data-name="ecwid">
+      <td class="num">047</td>
+      <td class="app-name">Ecwid<span class="one-liner">Embeddable ecommerce storefront (Lightspeed-owned).</span></td>
+      <td class="cat-cell">Ecommerce</td>
+      <td>OAuth2</td>
+      <td><span class="pill g-self">Self-serve</span><span class="sub">Self-serve (free plan)</span></td>
+      <td>Broad REST</td>
+      <td><span class="pill m-no">—</span></td>
+      <td><span class="pill v-yes">Buildable today</span></td>
+      <td class="blocker-cell">None</td>
+      <td><a href="https://api-docs.ecwid.com/" target="_blank" rel="noopener">source</a></td>
+    </tr>
+    <tr data-cat="Ecommerce" data-gate="g-self" data-verdict="v-yes" data-mcp="m-no" data-name="gumroad">
+      <td class="num">048</td>
+      <td class="app-name">Gumroad<span class="one-liner">Simple storefront for creators selling digital products.</span></td>
+      <td class="cat-cell">Ecommerce</td>
+      <td>OAuth2 (+ access token)</td>
+      <td><span class="pill g-self">Self-serve</span><span class="sub">Self-serve (free account)</span></td>
+      <td>Narrow-moderate REST</td>
+      <td><span class="pill m-no">—</span></td>
+      <td><span class="pill v-yes">Buildable today</span></td>
+      <td class="blocker-cell">Limited API breadth vs full ecommerce suites</td>
+      <td><a href="https://gumroad.com/api" target="_blank" rel="noopener">source</a></td>
+    </tr>
+    <tr data-cat="Ecommerce" data-gate="g-gated" data-verdict="v-caveat" data-mcp="m-no" data-name="amazon selling partner">
+      <td class="num">049</td>
+      <td class="app-name">Amazon Selling Partner<span class="one-liner">Amazon&#x27;s seller/marketplace management API.</span></td>
+      <td class="cat-cell">Ecommerce</td>
+      <td>OAuth2 (LWA) + AWS SigV4</td>
+      <td><span class="pill g-gated">Gated</span><span class="sub">Gated (requires Amazon Seller account + app registration/approval)</span></td>
+      <td>Very broad REST, access-restricted by role</td>
+      <td><span class="pill m-no">—</span></td>
+      <td><span class="pill v-caveat">Buildable, heavily gated</span></td>
+      <td class="blocker-cell">Seller account, app approval, role-based data access grants</td>
+      <td><a href="https://developer-docs.amazon.com/sp-api/" target="_blank" rel="noopener">source</a></td>
+    </tr>
+    <tr data-cat="Ecommerce" data-gate="g-self" data-verdict="v-yes" data-mcp="m-no" data-name="fanbasis">
+      <td class="num">050</td>
+      <td class="app-name">fanbasis<span class="one-liner">Payments/checkout tool for coaches &amp; creators (recurring billing).</span></td>
+      <td class="cat-cell">Ecommerce</td>
+      <td>API key (Bearer)</td>
+      <td><span class="pill g-self">Self-serve</span><span class="sub">Self-serve (sandbox environment, public docs, SDKs)</span></td>
+      <td>Broad REST (checkout sessions, subscriptions, webhooks, customers) - apidocs.fan</td>
+      <td><span class="pill m-no">—</span></td>
+      <td><span class="pill v-yes">Buildable today</span></td>
+      <td class="blocker-cell">None major - was wrongly flagged as undocumented in first pass</td>
+      <td><a href="https://apidocs.fan/" target="_blank" rel="noopener">source</a></td>
+    </tr>
+    <tr data-cat="Data, SEO &amp; Scraping" data-gate="g-self" data-verdict="v-yes" data-mcp="m-yes" data-name="dataforseo">
+      <td class="num">051</td>
+      <td class="app-name">DataForSEO<span class="one-liner">SEO/SERP data API provider.</span></td>
+      <td class="cat-cell">Data, SEO &amp; Scraping</td>
+      <td>API key (Basic auth login/password)</td>
+      <td><span class="pill g-self">Self-serve</span><span class="sub">Self-serve (pay-as-you-go, no sales gate)</span></td>
+      <td>Very broad REST</td>
+      <td><span class="pill m-yes">MCP</span></td>
+      <td><span class="pill v-yes">Buildable today</span></td>
+      <td class="blocker-cell">None (paid usage, but self-serve)</td>
+      <td><a href="https://docs.dataforseo.com/v3/" target="_blank" rel="noopener">source</a></td>
+    </tr>
+    <tr data-cat="Data, SEO &amp; Scraping" data-gate="g-self" data-verdict="v-caveat" data-mcp="m-no" data-name="se ranking">
+      <td class="num">052</td>
+      <td class="app-name">SE Ranking<span class="one-liner">SEO rank tracking/audit SaaS.</span></td>
+      <td class="cat-cell">Data, SEO &amp; Scraping</td>
+      <td>API key</td>
+      <td><span class="pill g-self">Self-serve</span><span class="sub">Self-serve (paid plan required for API)</span></td>
+      <td>Moderate REST</td>
+      <td><span class="pill m-no">—</span></td>
+      <td><span class="pill v-caveat">Buildable, paid-gated</span></td>
+      <td class="blocker-cell">API access tied to paid subscription tier</td>
+      <td><a href="https://seranking.com/api.html" target="_blank" rel="noopener">source</a></td>
+    </tr>
+    <tr data-cat="Data, SEO &amp; Scraping" data-gate="g-self" data-verdict="v-yes" data-mcp="m-yes" data-name="ahrefs">
+      <td class="num">053</td>
+      <td class="app-name">Ahrefs<span class="one-liner">SEO backlink/keyword research tool.</span></td>
+      <td class="cat-cell">Data, SEO &amp; Scraping</td>
+      <td>API key (Bearer token)</td>
+      <td><span class="pill g-self">Self-serve on any paid plan</span><span class="sub">Self-serve on any paid plan (Lite and up) as of 2026 - previously Enterprise-only, changed this year</span></td>
+      <td>Broad REST v3 (40+ endpoints: Site Explorer, Keywords Explorer, Rank Tracker, Site Audit, Batch Analysis), row-limited per request depending on tier</td>
+      <td><span class="pill m-yes">MCP</span></td>
+      <td><span class="pill v-yes">Buildable today</span></td>
+      <td class="blocker-cell">Row/unit limits scale with plan tier; full unlimited access still Enterprise-only</td>
+      <td><a href="https://ahrefs.com/blog/ahrefs-pricing/" target="_blank" rel="noopener">source</a></td>
+    </tr>
+    <tr data-cat="Data, SEO &amp; Scraping" data-gate="g-self" data-verdict="v-yes" data-mcp="m-no" data-name="mrscraper">
+      <td class="num">054</td>
+      <td class="app-name">MrScraper<span class="one-liner">Web scraping / data extraction API service.</span></td>
+      <td class="cat-cell">Data, SEO &amp; Scraping</td>
+      <td>API key</td>
+      <td><span class="pill g-self">Self-serve</span><span class="sub">Self-serve (free trial credits)</span></td>
+      <td>Narrow-moderate REST</td>
+      <td><span class="pill m-no">—</span></td>
+      <td><span class="pill v-yes">Buildable today</span></td>
+      <td class="blocker-cell">Smaller, newer product with thinner docs</td>
+      <td><a href="https://docs.mrscraper.com/" target="_blank" rel="noopener">source</a></td>
+    </tr>
+    <tr data-cat="Data, SEO &amp; Scraping" data-gate="g-self" data-verdict="v-yes" data-mcp="m-yes" data-name="apify">
+      <td class="num">055</td>
+      <td class="app-name">Apify<span class="one-liner">Web scraping/automation platform (actors marketplace).</span></td>
+      <td class="cat-cell">Data, SEO &amp; Scraping</td>
+      <td>API token</td>
+      <td><span class="pill g-self">Self-serve</span><span class="sub">Self-serve (free tier)</span></td>
+      <td>Very broad REST</td>
+      <td><span class="pill m-yes">MCP</span></td>
+      <td><span class="pill v-yes">Buildable today</span></td>
+      <td class="blocker-cell">None</td>
+      <td><a href="https://docs.apify.com/api/v2" target="_blank" rel="noopener">source</a></td>
+    </tr>
+    <tr data-cat="Data, SEO &amp; Scraping" data-gate="g-self" data-verdict="v-yes" data-mcp="m-yes" data-name="firecrawl">
+      <td class="num">056</td>
+      <td class="app-name">Firecrawl<span class="one-liner">LLM-ready web scraping/crawling API.</span></td>
+      <td class="cat-cell">Data, SEO &amp; Scraping</td>
+      <td>API key</td>
+      <td><span class="pill g-self">Self-serve</span><span class="sub">Self-serve (free tier)</span></td>
+      <td>Moderate REST, agent-friendly</td>
+      <td><span class="pill m-yes">MCP</span></td>
+      <td><span class="pill v-yes">Buildable today</span></td>
+      <td class="blocker-cell">None</td>
+      <td><a href="https://docs.firecrawl.dev/" target="_blank" rel="noopener">source</a></td>
+    </tr>
+    <tr data-cat="Data, SEO &amp; Scraping" data-gate="g-self" data-verdict="v-yes" data-mcp="m-yes" data-name="bright data">
+      <td class="num">057</td>
+      <td class="app-name">Bright Data<span class="one-liner">Proxy network + web scraping infrastructure.</span></td>
+      <td class="cat-cell">Data, SEO &amp; Scraping</td>
+      <td>API key (Bearer token)</td>
+      <td><span class="pill g-self">Self-serve</span><span class="sub">Self-serve (free trial)</span></td>
+      <td>Broad REST</td>
+      <td><span class="pill m-yes">MCP</span></td>
+      <td><span class="pill v-yes">Buildable today</span></td>
+      <td class="blocker-cell">None</td>
+      <td><a href="https://docs.brightdata.com/" target="_blank" rel="noopener">source</a></td>
+    </tr>
+    <tr data-cat="Data, SEO &amp; Scraping" data-gate="g-self" data-verdict="v-caveat" data-mcp="m-no" data-name="sherlock">
+      <td class="num">058</td>
+      <td class="app-name">Sherlock<span class="one-liner">Open-source CLI tool to find usernames across sites.</span></td>
+      <td class="cat-cell">Data, SEO &amp; Scraping</td>
+      <td>None (local CLI tool, no API/auth)</td>
+      <td><span class="pill g-self">Self-serve</span><span class="sub">Self-serve (open source, free)</span></td>
+      <td>No REST API - it&#x27;s a local Python CLI script</td>
+      <td><span class="pill m-no">—</span></td>
+      <td><span class="pill v-caveat">Not a toolkit candidate as-is</span></td>
+      <td class="blocker-cell">Not an API/service; a CLI tool with no hosted endpoint</td>
+      <td><a href="https://github.com/sherlock-project/sherlock" target="_blank" rel="noopener">source</a></td>
+    </tr>
+    <tr data-cat="Data, SEO &amp; Scraping" data-gate="g-mixed" data-verdict="v-caveat" data-mcp="m-no" data-name="waterfall.io">
+      <td class="num">059</td>
+      <td class="app-name">Waterfall.io<span class="one-liner">Company/contact intelligence &amp; waterfall enrichment tool.</span></td>
+      <td class="cat-cell">Data, SEO &amp; Scraping</td>
+      <td>API key</td>
+      <td><span class="pill g-mixed">Mixed - API key exists but onboarding is sales-assisted</span><span class="sub">Mixed - API key exists but onboarding is sales-assisted (site pushes &#x27;Book a Call&#x27; / &#x27;dedicated developer support&#x27;)</span></td>
+      <td>Moderate REST (contact/company enrichment, prospector, verified-only filters)</td>
+      <td><span class="pill m-no">—</span></td>
+      <td><span class="pill v-caveat">Buildable, likely needs a sales conversation to get a key</span></td>
+      <td class="blocker-cell">No visible self-serve signup button; credentialing appears to route through sales</td>
+      <td><a href="https://www.waterfall.io/" target="_blank" rel="noopener">source</a></td>
+    </tr>
+    <tr data-cat="Data, SEO &amp; Scraping" data-gate="g-self" data-verdict="v-caveat" data-mcp="m-no" data-name="clay">
+      <td class="num">060</td>
+      <td class="app-name">Clay<span class="one-liner">Data enrichment/GTM automation platform (orchestrates 100+ providers).</span></td>
+      <td class="cat-cell">Data, SEO &amp; Scraping</td>
+      <td>API key / OAuth (workspace-based)</td>
+      <td><span class="pill g-self">Self-serve</span><span class="sub">Self-serve (free trial)</span></td>
+      <td>Moderate REST (webhooks + table API), core value is UI-orchestration not raw API</td>
+      <td><span class="pill m-no">—</span></td>
+      <td><span class="pill v-caveat">Buildable, narrower surface than UI implies</span></td>
+      <td class="blocker-cell">Much of its power is UI-orchestrated table workflows, not exposed as a broad public API</td>
+      <td><a href="https://www.clay.com/university/api" target="_blank" rel="noopener">source</a></td>
+    </tr>
+    <tr data-cat="Developer, Infra &amp; Data Platforms" data-gate="g-self" data-verdict="v-yes" data-mcp="m-yes" data-name="github">
+      <td class="num">061</td>
+      <td class="app-name">GitHub<span class="one-liner">Code hosting, CI, and collaboration platform.</span></td>
+      <td class="cat-cell">Developer, Infra &amp; Data Platforms</td>
+      <td>OAuth2 + PAT (tokens)</td>
+      <td><span class="pill g-self">Self-serve</span><span class="sub">Self-serve (free account)</span></td>
+      <td>Very broad REST + GraphQL</td>
+      <td><span class="pill m-yes">MCP</span></td>
+      <td><span class="pill v-yes">Buildable today</span></td>
+      <td class="blocker-cell">None</td>
+      <td><a href="https://docs.github.com/en/rest" target="_blank" rel="noopener">source</a></td>
+    </tr>
+    <tr data-cat="Developer, Infra &amp; Data Platforms" data-gate="g-self" data-verdict="v-yes" data-mcp="m-yes" data-name="vercel">
+      <td class="num">062</td>
+      <td class="app-name">Vercel<span class="one-liner">Frontend deployment/hosting platform.</span></td>
+      <td class="cat-cell">Developer, Infra &amp; Data Platforms</td>
+      <td>OAuth2 + API token</td>
+      <td><span class="pill g-self">Self-serve</span><span class="sub">Self-serve (free tier)</span></td>
+      <td>Broad REST</td>
+      <td><span class="pill m-yes">MCP</span></td>
+      <td><span class="pill v-yes">Buildable today</span></td>
+      <td class="blocker-cell">None</td>
+      <td><a href="https://vercel.com/docs/rest-api" target="_blank" rel="noopener">source</a></td>
+    </tr>
+    <tr data-cat="Developer, Infra &amp; Data Platforms" data-gate="g-self" data-verdict="v-yes" data-mcp="m-no" data-name="netlify">
+      <td class="num">063</td>
+      <td class="app-name">Netlify<span class="one-liner">Web hosting/deployment platform.</span></td>
+      <td class="cat-cell">Developer, Infra &amp; Data Platforms</td>
+      <td>OAuth2 + Personal access token</td>
+      <td><span class="pill g-self">Self-serve</span><span class="sub">Self-serve (free tier)</span></td>
+      <td>Broad REST</td>
+      <td><span class="pill m-no">—</span></td>
+      <td><span class="pill v-yes">Buildable today</span></td>
+      <td class="blocker-cell">None</td>
+      <td><a href="https://docs.netlify.com/api/get-started/" target="_blank" rel="noopener">source</a></td>
+    </tr>
+    <tr data-cat="Developer, Infra &amp; Data Platforms" data-gate="g-self" data-verdict="v-yes" data-mcp="m-yes" data-name="cloudflare">
+      <td class="num">064</td>
+      <td class="app-name">Cloudflare<span class="one-liner">CDN, DNS, security, and edge compute platform.</span></td>
+      <td class="cat-cell">Developer, Infra &amp; Data Platforms</td>
+      <td>API token (+ legacy API key)</td>
+      <td><span class="pill g-self">Self-serve</span><span class="sub">Self-serve (free tier)</span></td>
+      <td>Very broad REST</td>
+      <td><span class="pill m-yes">MCP</span></td>
+      <td><span class="pill v-yes">Buildable today</span></td>
+      <td class="blocker-cell">None</td>
+      <td><a href="https://developers.cloudflare.com/api/" target="_blank" rel="noopener">source</a></td>
+    </tr>
+    <tr data-cat="Developer, Infra &amp; Data Platforms" data-gate="g-self" data-verdict="v-yes" data-mcp="m-yes" data-name="supabase">
+      <td class="num">065</td>
+      <td class="app-name">Supabase<span class="one-liner">Open-source Firebase alternative (Postgres backend).</span></td>
+      <td class="cat-cell">Developer, Infra &amp; Data Platforms</td>
+      <td>API key + JWT / OAuth2 for management API</td>
+      <td><span class="pill g-self">Self-serve</span><span class="sub">Self-serve (free tier)</span></td>
+      <td>Broad REST + auto-generated data API</td>
+      <td><span class="pill m-yes">MCP</span></td>
+      <td><span class="pill v-yes">Buildable today</span></td>
+      <td class="blocker-cell">None</td>
+      <td><a href="https://supabase.com/docs/guides/api" target="_blank" rel="noopener">source</a></td>
+    </tr>
+    <tr data-cat="Developer, Infra &amp; Data Platforms" data-gate="g-self" data-verdict="v-yes" data-mcp="m-yes" data-name="neo4j">
+      <td class="num">066</td>
+      <td class="app-name">Neo4j<span class="one-liner">Graph database platform.</span></td>
+      <td class="cat-cell">Developer, Infra &amp; Data Platforms</td>
+      <td>Basic auth / token (Bolt protocol) + API key for Aura</td>
+      <td><span class="pill g-self">Self-serve</span><span class="sub">Self-serve (free Aura tier)</span></td>
+      <td>Driver-based (Bolt) + limited REST for Aura management</td>
+      <td><span class="pill m-yes">MCP</span></td>
+      <td><span class="pill v-yes">Buildable today</span></td>
+      <td class="blocker-cell">Primarily a DB driver protocol, not a typical REST toolkit surface</td>
+      <td><a href="https://neo4j.com/docs/" target="_blank" rel="noopener">source</a></td>
+    </tr>
+    <tr data-cat="Developer, Infra &amp; Data Platforms" data-gate="g-self" data-verdict="v-yes" data-mcp="m-yes" data-name="snowflake">
+      <td class="num">067</td>
+      <td class="app-name">Snowflake<span class="one-liner">Cloud data warehouse platform.</span></td>
+      <td class="cat-cell">Developer, Infra &amp; Data Platforms</td>
+      <td>OAuth2 / key-pair / username-password</td>
+      <td><span class="pill g-self">Self-serve</span><span class="sub">Self-serve (free trial)</span></td>
+      <td>Broad REST (SQL API) + drivers</td>
+      <td><span class="pill m-yes">MCP</span></td>
+      <td><span class="pill v-yes">Buildable today</span></td>
+      <td class="blocker-cell">None</td>
+      <td><a href="https://docs.snowflake.com/en/developer-guide/sql-api/index" target="_blank" rel="noopener">source</a></td>
+    </tr>
+    <tr data-cat="Developer, Infra &amp; Data Platforms" data-gate="g-self" data-verdict="v-yes" data-mcp="m-yes" data-name="mongodb atlas">
+      <td class="num">068</td>
+      <td class="app-name">MongoDB Atlas<span class="one-liner">Managed cloud MongoDB service.</span></td>
+      <td class="cat-cell">Developer, Infra &amp; Data Platforms</td>
+      <td>API key (digest auth) for Atlas Admin API</td>
+      <td><span class="pill g-self">Self-serve</span><span class="sub">Self-serve (free tier)</span></td>
+      <td>Broad REST (Atlas Admin API) + Data API</td>
+      <td><span class="pill m-yes">MCP</span></td>
+      <td><span class="pill v-yes">Buildable today</span></td>
+      <td class="blocker-cell">None</td>
+      <td><a href="https://www.mongodb.com/docs/atlas/api/atlas-admin-api/" target="_blank" rel="noopener">source</a></td>
+    </tr>
+    <tr data-cat="Developer, Infra &amp; Data Platforms" data-gate="g-self" data-verdict="v-yes" data-mcp="m-yes" data-name="datadog">
+      <td class="num">069</td>
+      <td class="app-name">Datadog<span class="one-liner">Observability/monitoring platform.</span></td>
+      <td class="cat-cell">Developer, Infra &amp; Data Platforms</td>
+      <td>API key + Application key</td>
+      <td><span class="pill g-self">Self-serve</span><span class="sub">Self-serve (free trial)</span></td>
+      <td>Very broad REST</td>
+      <td><span class="pill m-yes">MCP</span></td>
+      <td><span class="pill v-yes">Buildable today</span></td>
+      <td class="blocker-cell">None</td>
+      <td><a href="https://docs.datadoghq.com/api/latest/" target="_blank" rel="noopener">source</a></td>
+    </tr>
+    <tr data-cat="Developer, Infra &amp; Data Platforms" data-gate="g-self" data-verdict="v-yes" data-mcp="m-yes" data-name="sentry">
+      <td class="num">070</td>
+      <td class="app-name">Sentry<span class="one-liner">Error tracking/application monitoring platform.</span></td>
+      <td class="cat-cell">Developer, Infra &amp; Data Platforms</td>
+      <td>OAuth2 + API token</td>
+      <td><span class="pill g-self">Self-serve</span><span class="sub">Self-serve (free tier)</span></td>
+      <td>Broad REST</td>
+      <td><span class="pill m-yes">MCP</span></td>
+      <td><span class="pill v-yes">Buildable today</span></td>
+      <td class="blocker-cell">None</td>
+      <td><a href="https://docs.sentry.io/api/" target="_blank" rel="noopener">source</a></td>
+    </tr>
+    <tr data-cat="Productivity &amp; Project Management" data-gate="g-self" data-verdict="v-yes" data-mcp="m-yes" data-name="notion">
+      <td class="num">071</td>
+      <td class="app-name">Notion<span class="one-liner">All-in-one docs/wiki/database workspace.</span></td>
+      <td class="cat-cell">Productivity &amp; Project Management</td>
+      <td>OAuth2 + internal integration token</td>
+      <td><span class="pill g-self">Self-serve</span><span class="sub">Self-serve (free tier)</span></td>
+      <td>Broad REST</td>
+      <td><span class="pill m-yes">MCP</span></td>
+      <td><span class="pill v-yes">Buildable today</span></td>
+      <td class="blocker-cell">None</td>
+      <td><a href="https://developers.notion.com/" target="_blank" rel="noopener">source</a></td>
+    </tr>
+    <tr data-cat="Productivity &amp; Project Management" data-gate="g-self" data-verdict="v-yes" data-mcp="m-yes" data-name="airtable">
+      <td class="num">072</td>
+      <td class="app-name">Airtable<span class="one-liner">Spreadsheet-database hybrid app platform.</span></td>
+      <td class="cat-cell">Productivity &amp; Project Management</td>
+      <td>OAuth2 + Personal access token</td>
+      <td><span class="pill g-self">Self-serve</span><span class="sub">Self-serve (free tier)</span></td>
+      <td>Broad REST</td>
+      <td><span class="pill m-yes">MCP</span></td>
+      <td><span class="pill v-yes">Buildable today</span></td>
+      <td class="blocker-cell">None</td>
+      <td><a href="https://airtable.com/developers/web/api/introduction" target="_blank" rel="noopener">source</a></td>
+    </tr>
+    <tr data-cat="Productivity &amp; Project Management" data-gate="g-self" data-verdict="v-yes" data-mcp="m-yes" data-name="linear">
+      <td class="num">073</td>
+      <td class="app-name">Linear<span class="one-liner">Issue tracking for software teams.</span></td>
+      <td class="cat-cell">Productivity &amp; Project Management</td>
+      <td>OAuth2 + API key</td>
+      <td><span class="pill g-self">Self-serve</span><span class="sub">Self-serve (free tier)</span></td>
+      <td>GraphQL API, broad</td>
+      <td><span class="pill m-yes">MCP</span></td>
+      <td><span class="pill v-yes">Buildable today</span></td>
+      <td class="blocker-cell">None</td>
+      <td><a href="https://developers.linear.app/docs" target="_blank" rel="noopener">source</a></td>
+    </tr>
+    <tr data-cat="Productivity &amp; Project Management" data-gate="g-self" data-verdict="v-yes" data-mcp="m-yes" data-name="jira">
+      <td class="num">074</td>
+      <td class="app-name">Jira<span class="one-liner">Atlassian issue/project tracking tool.</span></td>
+      <td class="cat-cell">Productivity &amp; Project Management</td>
+      <td>OAuth2 + API token (Basic)</td>
+      <td><span class="pill g-self">Self-serve</span><span class="sub">Self-serve (free tier)</span></td>
+      <td>Very broad REST</td>
+      <td><span class="pill m-yes">MCP</span></td>
+      <td><span class="pill v-yes">Buildable today</span></td>
+      <td class="blocker-cell">None</td>
+      <td><a href="https://developer.atlassian.com/cloud/jira/platform/rest/v3/intro/" target="_blank" rel="noopener">source</a></td>
+    </tr>
+    <tr data-cat="Productivity &amp; Project Management" data-gate="g-self" data-verdict="v-yes" data-mcp="m-yes" data-name="asana">
+      <td class="num">075</td>
+      <td class="app-name">Asana<span class="one-liner">Work/project management tool.</span></td>
+      <td class="cat-cell">Productivity &amp; Project Management</td>
+      <td>OAuth2 + Personal access token</td>
+      <td><span class="pill g-self">Self-serve</span><span class="sub">Self-serve (free tier)</span></td>
+      <td>Broad REST</td>
+      <td><span class="pill m-yes">MCP</span></td>
+      <td><span class="pill v-yes">Buildable today</span></td>
+      <td class="blocker-cell">None</td>
+      <td><a href="https://developers.asana.com/docs" target="_blank" rel="noopener">source</a></td>
+    </tr>
+    <tr data-cat="Productivity &amp; Project Management" data-gate="g-self" data-verdict="v-yes" data-mcp="m-yes" data-name="monday.com">
+      <td class="num">076</td>
+      <td class="app-name">Monday.com<span class="one-liner">Work OS / project management platform.</span></td>
+      <td class="cat-cell">Productivity &amp; Project Management</td>
+      <td>OAuth2 + API token</td>
+      <td><span class="pill g-self">Self-serve</span><span class="sub">Self-serve (free tier)</span></td>
+      <td>GraphQL API, broad</td>
+      <td><span class="pill m-yes">MCP</span></td>
+      <td><span class="pill v-yes">Buildable today</span></td>
+      <td class="blocker-cell">None</td>
+      <td><a href="https://developer.monday.com/api-reference/docs" target="_blank" rel="noopener">source</a></td>
+    </tr>
+    <tr data-cat="Productivity &amp; Project Management" data-gate="g-self" data-verdict="v-yes" data-mcp="m-yes" data-name="clickup">
+      <td class="num">077</td>
+      <td class="app-name">ClickUp<span class="one-liner">Productivity/project management platform.</span></td>
+      <td class="cat-cell">Productivity &amp; Project Management</td>
+      <td>OAuth2 + Personal API token</td>
+      <td><span class="pill g-self">Self-serve</span><span class="sub">Self-serve (free tier)</span></td>
+      <td>Broad REST</td>
+      <td><span class="pill m-yes">MCP</span></td>
+      <td><span class="pill v-yes">Buildable today</span></td>
+      <td class="blocker-cell">None</td>
+      <td><a href="https://developer.clickup.com/docs" target="_blank" rel="noopener">source</a></td>
+    </tr>
+    <tr data-cat="Productivity &amp; Project Management" data-gate="g-self" data-verdict="v-yes" data-mcp="m-no" data-name="coda">
+      <td class="num">078</td>
+      <td class="app-name">Coda<span class="one-liner">Docs-meets-spreadsheet-meets-app platform.</span></td>
+      <td class="cat-cell">Productivity &amp; Project Management</td>
+      <td>API token (Bearer)</td>
+      <td><span class="pill g-self">Self-serve</span><span class="sub">Self-serve (free tier)</span></td>
+      <td>Broad REST</td>
+      <td><span class="pill m-no">—</span></td>
+      <td><span class="pill v-yes">Buildable today</span></td>
+      <td class="blocker-cell">None</td>
+      <td><a href="https://coda.io/developers/apis/v1" target="_blank" rel="noopener">source</a></td>
+    </tr>
+    <tr data-cat="Productivity &amp; Project Management" data-gate="g-self" data-verdict="v-yes" data-mcp="m-no" data-name="smartsheet">
+      <td class="num">079</td>
+      <td class="app-name">Smartsheet<span class="one-liner">Spreadsheet-based work management platform.</span></td>
+      <td class="cat-cell">Productivity &amp; Project Management</td>
+      <td>OAuth2 + API access token</td>
+      <td><span class="pill g-self">Self-serve</span><span class="sub">Self-serve (free trial)</span></td>
+      <td>Broad REST</td>
+      <td><span class="pill m-no">—</span></td>
+      <td><span class="pill v-yes">Buildable today</span></td>
+      <td class="blocker-cell">None</td>
+      <td><a href="https://developers.smartsheet.com/" target="_blank" rel="noopener">source</a></td>
+    </tr>
+    <tr data-cat="Productivity &amp; Project Management" data-gate="g-self" data-verdict="v-yes" data-mcp="m-no" data-name="harvest">
+      <td class="num">080</td>
+      <td class="app-name">Harvest<span class="one-liner">Time tracking and invoicing tool.</span></td>
+      <td class="cat-cell">Productivity &amp; Project Management</td>
+      <td>OAuth2 + Personal access token</td>
+      <td><span class="pill g-self">Self-serve</span><span class="sub">Self-serve (free trial)</span></td>
+      <td>Moderate REST v2</td>
+      <td><span class="pill m-no">—</span></td>
+      <td><span class="pill v-yes">Buildable today</span></td>
+      <td class="blocker-cell">None</td>
+      <td><a href="https://help.getharvest.com/api-v2/" target="_blank" rel="noopener">source</a></td>
+    </tr>
+    <tr data-cat="Finance &amp; Fintech" data-gate="g-self" data-verdict="v-yes" data-mcp="m-yes" data-name="stripe">
+      <td class="num">081</td>
+      <td class="app-name">Stripe<span class="one-liner">Payments/billing infrastructure API.</span></td>
+      <td class="cat-cell">Finance &amp; Fintech</td>
+      <td>API key (Bearer, restricted keys) + OAuth2 (Connect)</td>
+      <td><span class="pill g-self">Self-serve</span><span class="sub">Self-serve (free test mode)</span></td>
+      <td>Very broad REST</td>
+      <td><span class="pill m-yes">MCP</span></td>
+      <td><span class="pill v-yes">Buildable today</span></td>
+      <td class="blocker-cell">None</td>
+      <td><a href="https://stripe.com/docs/api" target="_blank" rel="noopener">source</a></td>
+    </tr>
+    <tr data-cat="Finance &amp; Fintech" data-gate="g-self" data-verdict="v-caveat" data-mcp="m-no" data-name="plaid">
+      <td class="num">082</td>
+      <td class="app-name">Plaid<span class="one-liner">Bank account linking/financial data API.</span></td>
+      <td class="cat-cell">Finance &amp; Fintech</td>
+      <td>API key (client_id/secret)</td>
+      <td><span class="pill g-self">Self-serve</span><span class="sub">Self-serve (free Sandbox)</span></td>
+      <td>Broad REST</td>
+      <td><span class="pill m-no">—</span></td>
+      <td><span class="pill v-caveat">Buildable in sandbox; production gated</span></td>
+      <td class="blocker-cell">Production access requires app review/approval</td>
+      <td><a href="https://plaid.com/docs/" target="_blank" rel="noopener">source</a></td>
+    </tr>
+    <tr data-cat="Finance &amp; Fintech" data-gate="g-self" data-verdict="v-yes" data-mcp="m-no" data-name="binance">
+      <td class="num">083</td>
+      <td class="app-name">Binance<span class="one-liner">Cryptocurrency exchange API.</span></td>
+      <td class="cat-cell">Finance &amp; Fintech</td>
+      <td>API key + secret (HMAC signed)</td>
+      <td><span class="pill g-self">Self-serve</span><span class="sub">Self-serve (free account, some regions restricted)</span></td>
+      <td>Very broad REST + WebSocket</td>
+      <td><span class="pill m-no">—</span></td>
+      <td><span class="pill v-yes">Buildable today</span></td>
+      <td class="blocker-cell">Regional/regulatory access restrictions</td>
+      <td><a href="https://binance-docs.github.io/apidocs/" target="_blank" rel="noopener">source</a></td>
+    </tr>
+    <tr data-cat="Finance &amp; Fintech" data-gate="g-gated" data-verdict="v-no" data-mcp="m-no" data-name="paygent connect">
+      <td class="num">084</td>
+      <td class="app-name">Paygent Connect<span class="one-liner">Payment gateway connector (NMI-powered processing).</span></td>
+      <td class="cat-cell">Finance &amp; Fintech</td>
+      <td>API key / merchant credentials (NMI-style)</td>
+      <td><span class="pill g-gated">Gated</span><span class="sub">Gated (merchant account setup required)</span></td>
+      <td>REST, payment-gateway style, not broadly public</td>
+      <td><span class="pill m-no">—</span></td>
+      <td><span class="pill v-no">Blocked without merchant onboarding</span></td>
+      <td class="blocker-cell">Requires processor/merchant account provisioning before API access</td>
+      <td><a href="https://www.nmi.com/" target="_blank" rel="noopener">source</a></td>
+    </tr>
+    <tr data-cat="Finance &amp; Fintech" data-gate="g-unclear" data-verdict="v-caveat" data-mcp="m-yes" data-name="ipayx">
+      <td class="num">085</td>
+      <td class="app-name">iPayX<span class="one-liner">Payment processing / gateway API.</span></td>
+      <td class="cat-cell">Finance &amp; Fintech</td>
+      <td>Bearer token (API key) for the one verifiable product surface found</td>
+      <td><span class="pill g-unclear">Unclear/low confidence - company identity is ambiguous</span><span class="sub">Unclear/low confidence - company identity is ambiguous</span></td>
+      <td>Found an &#x27;iPayX Protocol&#x27; FX-audit MCP server (narrow, 2 endpoints) but could not confirm this is the same company as ipayx.ai&#x27;s core payments product</td>
+      <td><span class="pill m-yes">MCP</span></td>
+      <td><span class="pill v-caveat">Inconclusive - flagged as a research gap</span></td>
+      <td class="blocker-cell">Could not confidently identify/verify the primary public API surface for the company behind ipayx.ai in the time available</td>
+      <td><a href="https://github.com/iPAYX-Technologies/mcp-fx-audit (lower confidence match)" target="_blank" rel="noopener">source</a></td>
+    </tr>
+    <tr data-cat="Finance &amp; Fintech" data-gate="g-self" data-verdict="v-yes" data-mcp="m-no" data-name="quickbooks">
+      <td class="num">086</td>
+      <td class="app-name">QuickBooks<span class="one-liner">Small business accounting software (Intuit).</span></td>
+      <td class="cat-cell">Finance &amp; Fintech</td>
+      <td>OAuth2</td>
+      <td><span class="pill g-self">Self-serve</span><span class="sub">Self-serve (free sandbox)</span></td>
+      <td>Broad REST</td>
+      <td><span class="pill m-no">—</span></td>
+      <td><span class="pill v-yes">Buildable today</span></td>
+      <td class="blocker-cell">Production app requires Intuit review</td>
+      <td><a href="https://developer.intuit.com/app/developer/qbo/docs/get-started" target="_blank" rel="noopener">source</a></td>
+    </tr>
+    <tr data-cat="Finance &amp; Fintech" data-gate="g-self" data-verdict="v-yes" data-mcp="m-no" data-name="xero">
+      <td class="num">087</td>
+      <td class="app-name">Xero<span class="one-liner">Cloud accounting software.</span></td>
+      <td class="cat-cell">Finance &amp; Fintech</td>
+      <td>OAuth2</td>
+      <td><span class="pill g-self">Self-serve</span><span class="sub">Self-serve (free developer/demo org)</span></td>
+      <td>Broad REST</td>
+      <td><span class="pill m-no">—</span></td>
+      <td><span class="pill v-yes">Buildable today</span></td>
+      <td class="blocker-cell">App review needed for production/public listing</td>
+      <td><a href="https://developer.xero.com/documentation/" target="_blank" rel="noopener">source</a></td>
+    </tr>
+    <tr data-cat="Finance &amp; Fintech" data-gate="g-gated" data-verdict="v-no" data-mcp="m-no" data-name="brex">
+      <td class="num">088</td>
+      <td class="app-name">Brex<span class="one-liner">Corporate card &amp; spend management platform.</span></td>
+      <td class="cat-cell">Finance &amp; Fintech</td>
+      <td>OAuth2 + API key</td>
+      <td><span class="pill g-gated">Gated</span><span class="sub">Gated (requires an active Brex business account)</span></td>
+      <td>Broad REST</td>
+      <td><span class="pill m-no">—</span></td>
+      <td><span class="pill v-no">Blocked without Brex account</span></td>
+      <td class="blocker-cell">Must be an existing Brex customer to get credentials</td>
+      <td><a href="https://developer.brex.com/" target="_blank" rel="noopener">source</a></td>
+    </tr>
+    <tr data-cat="Finance &amp; Fintech" data-gate="g-gated" data-verdict="v-no" data-mcp="m-no" data-name="ramp">
+      <td class="num">089</td>
+      <td class="app-name">Ramp<span class="one-liner">Corporate card &amp; spend management platform.</span></td>
+      <td class="cat-cell">Finance &amp; Fintech</td>
+      <td>OAuth2</td>
+      <td><span class="pill g-gated">Gated</span><span class="sub">Gated (requires an active Ramp business account)</span></td>
+      <td>Broad REST</td>
+      <td><span class="pill m-no">—</span></td>
+      <td><span class="pill v-no">Blocked without Ramp account</span></td>
+      <td class="blocker-cell">Must be an existing Ramp customer to get credentials</td>
+      <td><a href="https://docs.ramp.com/" target="_blank" rel="noopener">source</a></td>
+    </tr>
+    <tr data-cat="Finance &amp; Fintech" data-gate="g-gated" data-verdict="v-no" data-mcp="m-no" data-name="pitchbook">
+      <td class="num">090</td>
+      <td class="app-name">PitchBook<span class="one-liner">Private market/VC financial research data platform.</span></td>
+      <td class="cat-cell">Finance &amp; Fintech</td>
+      <td>API key (likely token-based)</td>
+      <td><span class="pill g-gated">Gated</span><span class="sub">Gated (contact-sales, enterprise research subscription)</span></td>
+      <td>Documented but access requires paid subscription</td>
+      <td><span class="pill m-no">—</span></td>
+      <td><span class="pill v-no">Blocked without paid subscription</span></td>
+      <td class="blocker-cell">No free/self-serve tier; sales-gated enterprise data product</td>
+      <td><a href="https://pitchbook.com/" target="_blank" rel="noopener">source</a></td>
+    </tr>
+    <tr data-cat="AI, Research &amp; Media-native" data-gate="g-gated" data-verdict="v-no" data-mcp="m-no" data-name="notebooklm">
+      <td class="num">091</td>
+      <td class="app-name">NotebookLM<span class="one-liner">Google&#x27;s AI research/notebook summarization tool.</span></td>
+      <td class="cat-cell">AI, Research &amp; Media-native</td>
+      <td>OAuth2 (Google Cloud / Gemini Enterprise)</td>
+      <td><span class="pill g-gated">Gated</span><span class="sub">Gated (consumer app has no public API; enterprise via Gemini/Vertex)</span></td>
+      <td>No direct public NotebookLM API; access via Gemini Enterprise API</td>
+      <td><span class="pill m-no">—</span></td>
+      <td><span class="pill v-no">Not buildable as NotebookLM directly; buildable via Gemini API</span></td>
+      <td class="blocker-cell">Consumer NotebookLM has no public API surface</td>
+      <td><a href="https://cloud.google.com/gemini" target="_blank" rel="noopener">source</a></td>
+    </tr>
+    <tr data-cat="AI, Research &amp; Media-native" data-gate="g-gated" data-verdict="v-caveat" data-mcp="m-yes" data-name="otter ai">
+      <td class="num">092</td>
+      <td class="app-name">Otter AI<span class="one-liner">AI meeting transcription/notes tool.</span></td>
+      <td class="cat-cell">AI, Research &amp; Media-native</td>
+      <td>API key (via MCP integration)</td>
+      <td><span class="pill g-gated">Gated</span><span class="sub">Gated (API is not broadly self-serve; MCP server exists for business tiers)</span></td>
+      <td>Limited public REST; MCP server available</td>
+      <td><span class="pill m-yes">MCP</span></td>
+      <td><span class="pill v-caveat">Buildable via MCP; raw API limited/gated</span></td>
+      <td class="blocker-cell">No broad public self-serve REST API; access via business/enterprise tier</td>
+      <td><a href="https://help.otter.ai/" target="_blank" rel="noopener">source</a></td>
+    </tr>
+    <tr data-cat="AI, Research &amp; Media-native" data-gate="g-gated" data-verdict="v-caveat" data-mcp="m-no" data-name="fathom">
+      <td class="num">093</td>
+      <td class="app-name">Fathom<span class="one-liner">AI meeting recorder/notetaker.</span></td>
+      <td class="cat-cell">AI, Research &amp; Media-native</td>
+      <td>API key (webhook/API on Team plans)</td>
+      <td><span class="pill g-gated">Gated</span><span class="sub">Gated (API/webhooks require paid Team plan)</span></td>
+      <td>Narrow (webhooks + limited REST)</td>
+      <td><span class="pill m-no">—</span></td>
+      <td><span class="pill v-caveat">Buildable, paid-tier gated</span></td>
+      <td class="blocker-cell">API access limited to paid plans</td>
+      <td><a href="https://fathom.video/" target="_blank" rel="noopener">source</a></td>
+    </tr>
+    <tr data-cat="AI, Research &amp; Media-native" data-gate="g-mixed" data-verdict="v-yes" data-mcp="m-yes" data-name="consensus">
+      <td class="num">094</td>
+      <td class="app-name">Consensus<span class="one-liner">AI search engine for scientific research papers.</span></td>
+      <td class="cat-cell">AI, Research &amp; Media-native</td>
+      <td>OAuth/account login (MCP) + Bearer API key (REST, application-gated)</td>
+      <td><span class="pill g-mixed">Mixed - official MCP server is self-serve with a free Consensus account; the raw REST API requires application/approval</span><span class="sub">Mixed - official MCP server is self-serve with a free Consensus account; the raw REST API requires application/approval ($0.10/call baseline + platform fee)</span></td>
+      <td>MCP: search + fetch over 200M+ papers. REST API: broader but narrower access (quick search, filters, metadata) - application-only</td>
+      <td><span class="pill m-yes">MCP</span></td>
+      <td><span class="pill v-yes">Buildable today via MCP; full REST API needs an approved application</span></td>
+      <td class="blocker-cell">REST API access requires applying and being approved; MCP path is open today</td>
+      <td><a href="https://docs.consensus.app/docs/mcp" target="_blank" rel="noopener">source</a></td>
+    </tr>
+    <tr data-cat="AI, Research &amp; Media-native" data-gate="g-self" data-verdict="v-yes" data-mcp="m-no" data-name="reducto">
+      <td class="num">095</td>
+      <td class="app-name">Reducto<span class="one-liner">Document parsing/extraction API for AI pipelines.</span></td>
+      <td class="cat-cell">AI, Research &amp; Media-native</td>
+      <td>API key</td>
+      <td><span class="pill g-self">Self-serve</span><span class="sub">Self-serve (free trial credits)</span></td>
+      <td>Moderate REST, purpose-built for parsing</td>
+      <td><span class="pill m-no">—</span></td>
+      <td><span class="pill v-yes">Buildable today</span></td>
+      <td class="blocker-cell">None</td>
+      <td><a href="https://reducto.ai/" target="_blank" rel="noopener">source</a></td>
+    </tr>
+    <tr data-cat="AI, Research &amp; Media-native" data-gate="g-gated" data-verdict="v-caveat" data-mcp="m-yes" data-name="devin">
+      <td class="num">096</td>
+      <td class="app-name">Devin<span class="one-liner">Cognition&#x27;s autonomous AI software engineer agent.</span></td>
+      <td class="cat-cell">AI, Research &amp; Media-native</td>
+      <td>API key</td>
+      <td><span class="pill g-gated">Gated</span><span class="sub">Gated (requires paid Devin/Cognition account)</span></td>
+      <td>REST API + MCP, documented</td>
+      <td><span class="pill m-yes">MCP</span></td>
+      <td><span class="pill v-caveat">Buildable, paid-account gated</span></td>
+      <td class="blocker-cell">No free self-serve tier; requires paid subscription</td>
+      <td><a href="https://docs.devin.ai/" target="_blank" rel="noopener">source</a></td>
+    </tr>
+    <tr data-cat="AI, Research &amp; Media-native" data-gate="g-self" data-verdict="v-yes" data-mcp="m-no" data-name="higgsfield">
+      <td class="num">097</td>
+      <td class="app-name">higgsfield<span class="one-liner">AI video/content generation suite.</span></td>
+      <td class="cat-cell">AI, Research &amp; Media-native</td>
+      <td>API key / CLI token</td>
+      <td><span class="pill g-self">Self-serve</span><span class="sub">Self-serve (credits-based, limited free tier)</span></td>
+      <td>Moderate REST + CLI</td>
+      <td><span class="pill m-no">—</span></td>
+      <td><span class="pill v-yes">Buildable today</span></td>
+      <td class="blocker-cell">Rate/credit limits on free tier</td>
+      <td><a href="https://higgsfield.ai/cli" target="_blank" rel="noopener">source</a></td>
+    </tr>
+    <tr data-cat="AI, Research &amp; Media-native" data-gate="g-self" data-verdict="v-caveat" data-mcp="m-no" data-name="mermaid cli">
+      <td class="num">098</td>
+      <td class="app-name">Mermaid CLI<span class="one-liner">Open-source CLI to render Mermaid diagrams to images.</span></td>
+      <td class="cat-cell">AI, Research &amp; Media-native</td>
+      <td>None (local CLI tool)</td>
+      <td><span class="pill g-self">Self-serve</span><span class="sub">Self-serve (open source, free)</span></td>
+      <td>No REST API - local Node CLI/library</td>
+      <td><span class="pill m-no">—</span></td>
+      <td><span class="pill v-caveat">Buildable as a local tool/function, not a hosted API toolkit</span></td>
+      <td class="blocker-cell">Not a hosted service; would need to be wrapped as a compute function</td>
+      <td><a href="https://github.com/mermaid-js/mermaid-cli" target="_blank" rel="noopener">source</a></td>
+    </tr>
+    <tr data-cat="AI, Research &amp; Media-native" data-gate="g-self" data-verdict="v-yes" data-mcp="m-no" data-name="youtube transcript">
+      <td class="num">099</td>
+      <td class="app-name">YouTube Transcript<span class="one-liner">Third-party API to fetch YouTube video transcripts.</span></td>
+      <td class="cat-cell">AI, Research &amp; Media-native</td>
+      <td>API key</td>
+      <td><span class="pill g-self">Self-serve</span><span class="sub">Self-serve (paid API, credit card signup)</span></td>
+      <td>Narrow REST (single-purpose)</td>
+      <td><span class="pill m-no">—</span></td>
+      <td><span class="pill v-yes">Buildable today</span></td>
+      <td class="blocker-cell">Unofficial third-party wrapper around YouTube data, ToS risk</td>
+      <td><a href="https://transcriptapi.com/" target="_blank" rel="noopener">source</a></td>
+    </tr>
+    <tr data-cat="AI, Research &amp; Media-native" data-gate="g-self" data-verdict="v-caveat" data-mcp="m-no" data-name="grain">
+      <td class="num">100</td>
+      <td class="app-name">Grain<span class="one-liner">AI meeting recording/highlights tool.</span></td>
+      <td class="cat-cell">AI, Research &amp; Media-native</td>
+      <td>OAuth2 + API key</td>
+      <td><span class="pill g-self">Self-serve</span><span class="sub">Self-serve (free trial, API on paid plans)</span></td>
+      <td>Moderate REST</td>
+      <td><span class="pill m-no">—</span></td>
+      <td><span class="pill v-caveat">Buildable, paid-tier gated for full API</span></td>
+      <td class="blocker-cell">Full API access requires paid plan</td>
+      <td><a href="https://grain.com/developers" target="_blank" rel="noopener">source</a></td>
+    </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <div class="s-head">
+      <div class="s-tag">05 — The proof</div>
+      <h2>Run it yourself</h2>
+    </div>
+    <div class="proof-grid">
+      <div class="proof-card">
+        <h4>Research agent (source)</h4>
+        <p>Two-pass pipeline: <code>--pass1</code> for the knowledge-only draft, <code>--verify --sample N</code> for the web-verified correction loop. Wired for the Anthropic Messages API; swap the tool block for Composio's own MCP client to run the identical loop through Composio-hosted connectors.</p>
+        <a class="btn ghost" href="README.md">README →</a>
+      </div>
+      <div class="proof-card">
+        <h4>Raw data + audit log</h4>
+        <p>The full 100-app dataset (pre- and post-verification) and the complete verification log with before/after diffs for every correction — the receipts behind the numbers on this page.</p>
+        <a class="btn ghost" href="data/pass2_all.json">pass2_all.json →</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <p>Built for the Composio AI Product Ops take-home · 100 apps · 10 categories · two-pass agent + human verification</p>
+</footer>
+
+<script>
+  const rows = Array.from(document.querySelectorAll('#appsTable tbody tr'));
+  const searchBox = document.getElementById('searchBox');
+  const catFilter = document.getElementById('catFilter');
+  const gateFilter = document.getElementById('gateFilter');
+  const mcpFilter = document.getElementById('mcpFilter');
+  const countEl = document.getElementById('filterCount');
+
+  function applyFilters(){
+    const q = searchBox.value.trim().toLowerCase();
+    const cat = catFilter.value;
+    const gate = gateFilter.value;
+    const mcp = mcpFilter.value;
+    let visible = 0;
+    rows.forEach(r=>{
+      const matchQ = !q || r.dataset.name.includes(q);
+      const matchCat = !cat || r.dataset.cat === cat;
+      const matchGate = !gate || r.dataset.gate === gate;
+      const matchMcp = !mcp || r.dataset.mcp === mcp;
+      const show = matchQ && matchCat && matchGate && matchMcp;
+      r.style.display = show ? '' : 'none';
+      if(show) visible++;
+    });
+    countEl.textContent = visible + ' apps';
+  }
+  [searchBox, catFilter, gateFilter, mcpFilter].forEach(el=>{
+    el.addEventListener('input', applyFilters);
+    el.addEventListener('change', applyFilters);
+  });
+</script>
+
+</body>
+</html>

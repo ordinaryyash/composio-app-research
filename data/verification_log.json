@@ -1,0 +1,83 @@
+[
+ {
+  "id": 10,
+  "name": "DealCloud",
+  "checked_via": "web_fetch docs.dealcloud.com + anduintransact guide",
+  "first_pass": "Gated, requires client/admin credentials",
+  "verified": "Confirmed: REST+OAuth2, but API key/secret only issuable by a user with System Admin role on an existing DealCloud client site \u2014 no self-serve signup exists.",
+  "correct": true,
+  "notes": ""
+ },
+ {
+  "id": 50,
+  "name": "fanbasis",
+  "checked_via": "web_search 'fanbasis API documentation developer'",
+  "first_pass": "Not buildable - no discoverable public API documentation",
+  "verified": "WRONG. Found full public docs at apidocs.fan: REST API, checkout sessions, webhooks, subscriptions, official SDKs (Node/Python/PHP/Ruby), sandbox env, API-key auth.",
+  "correct": false,
+  "notes": "First-pass model knowledge simply didn't recognize this smaller/newer product; a single search resolved it."
+ },
+ {
+  "id": 59,
+  "name": "Waterfall.io",
+  "checked_via": "web_search 'Waterfall.io API developer docs'",
+  "first_pass": "Not buildable - no discoverable public API reference",
+  "verified": "WRONG. Waterfall.io has a real documented REST API (api.waterfall.io, x-waterfall-api-key auth) for contact/company enrichment. Onboarding path unclear (sales-touch emphasized) but API surface is real and documented.",
+  "correct": false,
+  "notes": "First pass under-searched; a distinct 'Waterfall' Minecraft proxy project also polluted naive searches, which the agent needs to disambiguate."
+ },
+ {
+  "id": 85,
+  "name": "iPayX",
+  "checked_via": "web_search 'iPayX API documentation'",
+  "first_pass": "Not buildable from public docs (low confidence)",
+  "verified": "Still inconclusive after verification - search surfaced a same-named but possibly-different 'iPayX Protocol' FX audit MCP tool, plus many unrelated 'iPay' payment companies (Ghana, Africa, Indonesia, Ukraine). Could not confidently resolve identity.",
+  "correct": null,
+  "notes": "Honest miss: this is an app that defeated clean verification in the time budget. Flagged rather than guessed."
+ },
+ {
+  "id": 94,
+  "name": "Consensus",
+  "checked_via": "web_search 'Consensus app API for developers'",
+  "first_pass": "Not buildable - no discoverable public developer API/program",
+  "verified": "WRONG. Consensus has both an official MCP server (self-serve, free account) and a formal REST API (application-gated, $0.10/call baseline).",
+  "correct": false,
+  "notes": "First pass missed the MCP entirely, which is the most relevant finding for Composio's purposes."
+ },
+ {
+  "id": 53,
+  "name": "Ahrefs",
+  "checked_via": "web_search 'Ahrefs API pricing enterprise plan access 2026'",
+  "first_pass": "Blocked - API only available on Enterprise-tier subscription",
+  "verified": "PARTIALLY WRONG / OUTDATED. Ahrefs opened API access to all paid plans (Lite+) in 2026 with tiered row limits; only *unlimited* access is Enterprise-only. Ahrefs also shipped an official MCP server in 2026 that the first pass missed entirely.",
+  "correct": false,
+  "notes": "Classic stale-knowledge error: true as of the model's training cutoff, false as of 2026. This is exactly the kind of drift verification loops are meant to catch."
+ },
+ {
+  "id": 92,
+  "name": "Otter AI",
+  "checked_via": "web_search 'Otter.ai API developer access self-serve OR MCP server'",
+  "first_pass": "Gated - API not broadly self-serve; MCP server exists for business tiers",
+  "verified": "CONFIRMED. Official OAuth-based MCP server exists (mcp.otter.ai) but is gated to Business/Enterprise workspaces with admin provisioning; help center states 'we currently do not have a public API key at this time.'",
+  "correct": true,
+  "notes": "First-pass nuance held up under a live check."
+ },
+ {
+  "id": 21,
+  "name": "Slack",
+  "checked_via": "web_search 'Slack MCP server official Notion MCP server official 2026'",
+  "first_pass": "Official Slack MCP exists, self-serve OAuth",
+  "verified": "CONFIRMED. Official Slack MCP server at mcp.slack.com, OAuth, admin-approved, free to use on any Slack plan (some features need paid plan).",
+  "correct": true,
+  "notes": "Major-platform claim held up."
+ },
+ {
+  "id": 71,
+  "name": "Notion",
+  "checked_via": "web_search 'Slack MCP server official Notion MCP server official 2026'",
+  "first_pass": "Official Notion MCP exists, self-serve",
+  "verified": "CONFIRMED. Notion's hosted MCP server provides OAuth-based real-time read/write access; official and self-serve.",
+  "correct": true,
+  "notes": "Major-platform claim held up."
+ }
+]

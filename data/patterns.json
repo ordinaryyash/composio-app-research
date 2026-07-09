@@ -1,0 +1,80 @@
+{
+ "gate_counts": {
+  "self-serve": 79,
+  "gated": 13,
+  "mixed": 7,
+  "unclear": 1
+ },
+ "verdict_counts": {
+  "Buildable today": 70,
+  "Buildable (with caveat)": 17,
+  "Blocked": 8,
+  "Limited buildability": 2,
+  "Other": 1,
+  "Inconclusive": 1,
+  "Not buildable": 1
+ },
+ "mcp_counts": {
+  "Yes": 36,
+  "No": 64
+ },
+ "auth_counter": {
+  "OAuth2": 62,
+  "API key/token": 68,
+  "Basic": 9,
+  "Other": 1,
+  "None (local tool)": 2
+ },
+ "blocker_themes": {
+  "Other/minor": 20,
+  "Paid plan / enterprise / sales-gate required": 14,
+  "App/developer review or approval step": 10,
+  "No discoverable public API docs": 2,
+  "Local tool, not a hosted API": 2,
+  "Regional/regulatory restriction": 1
+ },
+ "category_gating": {
+  "CRM & Sales": {
+   "self-serve": 9,
+   "gated": 1
+  },
+  "Support & Helpdesk": {
+   "self-serve": 9,
+   "gated": 1
+  },
+  "Communications & Messaging": {
+   "self-serve": 9,
+   "mixed": 1
+  },
+  "Marketing, Ads, Email & Social": {
+   "mixed": 3,
+   "gated": 1,
+   "self-serve": 6
+  },
+  "Ecommerce": {
+   "self-serve": 7,
+   "gated": 2,
+   "mixed": 1
+  },
+  "Data, SEO & Scraping": {
+   "self-serve": 9,
+   "mixed": 1
+  },
+  "Developer, Infra & Data Platforms": {
+   "self-serve": 10
+  },
+  "Productivity & Project Management": {
+   "self-serve": 10
+  },
+  "Finance & Fintech": {
+   "self-serve": 5,
+   "gated": 4,
+   "unclear": 1
+  },
+  "AI, Research & Media-native": {
+   "gated": 4,
+   "mixed": 1,
+   "self-serve": 5
+  }
+ }
+}
